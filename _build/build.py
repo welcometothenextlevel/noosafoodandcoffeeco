@@ -474,7 +474,6 @@ COFFEE = f"""
           {lines("Coffee,", "roasted in Noosa", tag="h1", cls="h1", id_="page-title", intro=True)}
         </div>
       </div>
-      <ul class="coffees" data-intro data-stagger>{COFFEE_LIST}</ul>
     </div>
   </section>
 
