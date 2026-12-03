@@ -43,7 +43,7 @@ window.NFC_PRODUCTS = [
     description: "Offers crisp lemon and orange acidity together with smooth caramel notes, which linger in a nutty finish.",
     optionLabel: "Size",
     options: [
-      { label: "500g", sku: "brazilian-500", price: 3500, image: "./images/shop/brazilian-500g.webp", alt: "Noosa Coffee Co Single Origin Brazilian Arabica coffee beans, 500g bag" }
+      { label: "500g", sku: "brazilian-500", price: 2900, image: "./images/shop/brazilian-500g.webp", alt: "Noosa Coffee Co Single Origin Brazilian Arabica coffee beans, 500g bag" }
     ]
   },
   {
@@ -55,7 +55,7 @@ window.NFC_PRODUCTS = [
     description: "Offers milk chocolate, brown sugar and citrus notes.",
     optionLabel: "Size",
     options: [
-      { label: "500g", sku: "colombian-500", price: 3500, image: "./images/shop/colombian-500g.webp", alt: "Noosa Coffee Co Single Origin Colombian Arabica coffee beans, 500g bag" }
+      { label: "500g", sku: "colombian-500", price: 2900, image: "./images/shop/colombian-500g.webp", alt: "Noosa Coffee Co Single Origin Colombian Arabica coffee beans, 500g bag" }
     ]
   },
   {
