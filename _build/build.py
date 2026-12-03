@@ -465,23 +465,11 @@ INDEX = f"""
 
 COFFEE = f"""
 <main id="main">
-  <section class="page-hero page-hero--coffee" aria-labelledby="page-title">
-    <div class="wrap page-hero__solo">
-      <div class="coffee-head__title" data-intro>
-        <img class="coffee-head__badge" src="./images/noosa-coffee-co.svg" alt="Noosa Coffee Co" width="350" height="350" data-pop>
-        <div>
-          <p class="label" data-intro data-fade>Noosa Coffee Co</p>
-          {lines("Coffee,", "roasted in Noosa", tag="h1", cls="h1", id_="page-title", intro=True)}
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="roasted" aria-labelledby="roasted-title">
+  <section class="section section--first" id="roasted" aria-labelledby="page-title">
     <div class="wrap">
       <div class="section-head">
-        {lines("Roasted coffee", id_="roasted-title", cls="h2 h2--xl")}
-        <p class="lede" data-fade>Choose a size and add it to your cart. {POSTAGE_LINE}</p>
+        {lines("Roasted coffee", tag="h1", cls="h2 h2--xl", id_="page-title", intro=True)}
+        <p class="lede" data-intro data-fade>Choose a size and add it to your cart. {POSTAGE_LINE}</p>
       </div>
       <div class="cards cards--2" data-products="sunrise-blend,single-origin-brazilian,single-origin-colombian,decaf-colombian-tumbaga">
         <noscript><p>Online ordering needs JavaScript. You can also <a href="./contact">send us an enquiry</a>.</p></noscript>

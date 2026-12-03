@@ -980,3 +980,4 @@ html.cart-lock { overflow: hidden; }
 /* Coffee page hero without a photo (Nicky asked to remove the two-bag shot) */
 .page-hero__solo { padding-block: clamp(56px, 7vw, 112px); }
 .page-hero__solo .coffees { margin-top: clamp(48px, 6vw, 80px); }
+.section--first { padding-top: clamp(56px, 7vw, 112px); }
