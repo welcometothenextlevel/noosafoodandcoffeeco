@@ -16,7 +16,7 @@ window.NFC_SHOP = {
   flatShipping: 1700,          // cents: $17 flat rate under the threshold
   country: "AU",
   // Cloudflare Worker URL ending in /checkout, filled in once it is deployed.
-  CHECKOUT_ENDPOINT: ""
+  CHECKOUT_ENDPOINT: "https://noosa-checkout.nextdigitalevelch.workers.dev/checkout"
 };
 
 window.NFC_PRODUCTS = [
