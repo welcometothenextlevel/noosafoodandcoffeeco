@@ -976,3 +976,7 @@ html.cart-lock { overflow: hidden; }
 .cart.is-empty .cart__ship, .cart.is-empty .cart__foot, .cart.is-empty .cart__lines { display: none; }
 .cart.is-empty .cart__empty { display: grid; }
 @media (prefers-reduced-motion: reduce) { .cart__panel, .cart__overlay { transition: none; } }
+
+/* Coffee page hero without a photo (Nicky asked to remove the two-bag shot) */
+.page-hero__solo { padding-block: clamp(56px, 7vw, 112px); }
+.page-hero__solo .coffees { margin-top: clamp(48px, 6vw, 80px); }

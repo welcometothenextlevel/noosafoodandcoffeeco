@@ -466,16 +466,15 @@ INDEX = f"""
 COFFEE = f"""
 <main id="main">
   <section class="page-hero page-hero--coffee" aria-labelledby="page-title">
-    <div class="wrap page-hero__grid">
-      <div class="page-hero__text">
-        <p class="label" data-intro data-fade>Noosa Coffee Co</p>
-        {lines("Coffee,", "roasted in Noosa", tag="h1", cls="h1", id_="page-title", intro=True)}
-        <ul class="coffees coffees--stack" data-intro data-stagger>{COFFEE_LIST}</ul>
+    <div class="wrap page-hero__solo">
+      <div class="coffee-head__title" data-intro>
+        <img class="coffee-head__badge" src="./images/noosa-coffee-co.svg" alt="Noosa Coffee Co" width="350" height="350" data-pop>
+        <div>
+          <p class="label" data-intro data-fade>Noosa Coffee Co</p>
+          {lines("Coffee,", "roasted in Noosa", tag="h1", cls="h1", id_="page-title", intro=True)}
+        </div>
       </div>
-      <figure class="page-hero__media" data-intro data-parallax="-.06">
-        <div class="frame" data-veil><img src="./images/coffee-bags.webp" alt="{COFFEE_ALT}" width="683" height="738" fetchpriority="high"></div>
-        <img class="page-hero__badge" src="./images/noosa-coffee-co.svg" alt="Noosa Coffee Co" width="350" height="350" data-pop>
-      </figure>
+      <ul class="coffees" data-intro data-stagger>{COFFEE_LIST}</ul>
     </div>
   </section>
 
