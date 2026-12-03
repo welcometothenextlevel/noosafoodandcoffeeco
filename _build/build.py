@@ -3,7 +3,8 @@
 
 Shared head, header, call to action and footer live here once, so every
 page stays consistent. Run from anywhere:  python3 _build/build.py
-Output goes to the repo root (index.html, coffee.html, honey.html, contact.html).
+Output goes to the repo root (index.html, coffee.html, honey.html, shop.html,
+thank-you.html, contact.html, 404.html). Prices come from js/products.js (read with node).
 All links and asset paths are relative so the site works on GitHub Pages.
 
 Motion hooks used by js/motion.js (content stays visible without JS):
@@ -34,12 +35,34 @@ def ver(rel):
     return hashlib.md5((ROOT / rel).read_bytes()).hexdigest()[:8]
 
 
+def load_catalogue():
+    """Read js/products.js with node, so prices in the HTML always match the cart."""
+    import subprocess
+    code = ("global.window={};require(process.argv[1]);"
+            "console.log(JSON.stringify({shop:window.NFC_SHOP,products:window.NFC_PRODUCTS}))")
+    out = subprocess.run(["node", "-e", code, str(ROOT / "js" / "products.js")], capture_output=True, text=True, check=True)
+    return json.loads(out.stdout)
+
+
+CAT = load_catalogue()
+SHOP_CFG = CAT["shop"]
+
+
+def aud(cents):
+    return f"${cents / 100:,.2f}"
+
+
+FREE_FROM = aud(SHOP_CFG["freeShippingThreshold"]).replace(".00", "")
+FLAT = aud(SHOP_CFG["flatShipping"]).replace(".00", "")
+POSTAGE_LINE = f"Free postage on orders of {FREE_FROM} and over. {FLAT} flat rate otherwise."
+
+
 def clean(page):
     """Public URL path for a page file: index.html -> "", coffee.html -> "coffee"."""
     return "" if page == "index.html" else page[:-5]
 
 
-NAV = [("index.html", "Home"), ("coffee.html", "Coffee"), ("honey.html", "Honey"), ("contact.html", "Contact")]
+NAV = [("index.html", "Home"), ("coffee.html", "Coffee"), ("honey.html", "Honey"), ("shop.html", "Shop"), ("contact.html", "Contact")]
 
 
 def lines(*parts, tag="h2", cls="h2", id_="", intro=False):
@@ -73,7 +96,7 @@ FERN = (ROOT / "images" / "fern.svg").read_text().strip()
 SPRIG_INLINE = FERN.replace("<svg ", '<svg class="cta__sprig" aria-hidden="true" focusable="false" data-draw ', 1)
 
 
-NAMES = {"index.html": "Home", "coffee.html": "Coffee", "honey.html": "Honey", "contact.html": "Contact"}
+NAMES = {"index.html": "Home", "coffee.html": "Coffee", "honey.html": "Honey", "shop.html": "Shop", "contact.html": "Contact"}
 
 
 def schema(page):
@@ -92,13 +115,34 @@ def schema(page):
         graph.append({"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE},
             {"@type": "ListItem", "position": 2, "name": NAMES[page], "item": SITE + clean(page)}]})
+    if page == "shop.html":
+        for prod in CAT["products"]:
+            section = "coffee" if prod["category"] == "roasted-coffee" else "honey"
+            for o in prod["options"]:
+                if not o.get("sku"):
+                    continue
+                graph.append({
+                    "@type": "Product", "@id": SITE + "shop#" + o["sku"],
+                    "name": f'{prod["name"]} {o["label"]}', "sku": o["sku"],
+                    "description": prod["description"],
+                    "image": SITE + o["image"].lstrip("./"),
+                    "brand": {"@type": "Brand", "name": prod["brand"]},
+                    "offers": {"@type": "Offer", "price": f'{o["price"] / 100:.2f}', "priceCurrency": "AUD",
+                               "availability": "https://schema.org/InStock", "url": SITE + "shop#" + section,
+                               "seller": {"@id": SITE + "#org"}},
+                })
     return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False) + "</script>"
 
 
 def head(title, desc, page):
     url = SITE + clean(page)
-    missing = page == "404.html"
-    extra = '<base href="/">\n<meta name="robots" content="noindex">' if missing else schema(page)
+    missing = page in ("404.html", "thank-you.html")
+    if page == "404.html":
+        extra = '<base href="/">\n<meta name="robots" content="noindex">'
+    elif missing:
+        extra = '<meta name="robots" content="noindex">'
+    else:
+        extra = schema(page)
     return f"""<!doctype html>
 <html lang="en-AU">
 <head>
@@ -153,6 +197,46 @@ def head(title, desc, page):
 """
 
 
+BAG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8.5h15l-1.2 11.5H5.7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.8 8.5V7a3.2 3.2 0 0 1 6.4 0v1.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'
+CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="1.5"/></svg>'
+
+CART = f"""<div class="cart is-empty" id="cart">
+  <div class="cart__overlay" data-cart-close></div>
+  <section class="cart__panel" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+    <div class="cart__head">
+      <h2 class="cart__title" id="cart-title">Your cart</h2>
+      <button class="cart__close" type="button" data-cart-close aria-label="Close cart">{CLOSE}</button>
+    </div>
+    <p class="cart__added" data-cart-added role="status" hidden></p>
+    <div class="cart__ship">
+      <p data-cart-ship-text>Spend <strong>{aud(SHOP_CFG["freeShippingThreshold"])}</strong> more for free postage</p>
+      <div class="cart__bar" aria-hidden="true"><span data-cart-bar></span></div>
+    </div>
+    <div class="cart__body" data-lenis-prevent>
+      <ul class="cart__lines" data-cart-lines></ul>
+      <div class="cart__empty">
+        <p class="cart__empty-title">Your cart is empty</p>
+        <p class="cart__empty-links"><a class="link" href="./shop#coffee">Shop coffee {ARROW}</a><a class="link" href="./shop#honey">Shop honey {ARROW}</a></p>
+      </div>
+    </div>
+    <div class="cart__foot">
+      <dl class="cart__totals">
+        <div><dt>Subtotal</dt><dd data-cart-sub>$0.00</dd></div>
+        <div><dt>Postage</dt><dd data-cart-post>{aud(SHOP_CFG["flatShipping"])}</dd></div>
+        <div class="cart__grand"><dt>Total</dt><dd data-cart-total>$0.00</dd></div>
+      </dl>
+      <div class="cart__msg" data-cart-msg role="status" hidden>
+        <p data-cart-msg-text></p>
+        <a class="link" href="./contact">Contact us {ARROW}</a>
+      </div>
+      <button class="btn btn--lg cart__checkout" type="button" data-checkout><span>Checkout</span> {ARROW}</button>
+      <p class="cart__secure">Secure payment by Stripe</p>
+    </div>
+  </section>
+</div>
+"""
+
+
 def header(page):
     links = "".join(f'<a href="./{clean(href)}"{CUR if href == page else ""}>{label}</a>' for href, label in NAV)
     mlinks = "".join(f'<li><a href="./{clean(href)}"{CUR if href == page else ""}>{label}</a></li>' for href, label in NAV)
@@ -171,6 +255,9 @@ def header(page):
       {links}
       <a class="btn btn--light-line btn--sm" href="./contact"><span>Enquire</span></a>
     </nav>
+    <button class="cart-btn" type="button" data-cart-open aria-controls="cart" aria-expanded="false" aria-label="Cart, empty">
+      {BAG}<span class="cart-btn__count" data-cart-count hidden>0</span>
+    </button>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu">
       <span class="menu-toggle__label">Menu</span><span class="menu-toggle__icon" aria-hidden="true"></span>
     </button>
@@ -185,7 +272,7 @@ def header(page):
     <p>Noosa Heads, Queensland, Australia</p>
   </div>
 </div>
-"""
+{CART}"""
 
 
 CTA = f"""
@@ -340,7 +427,7 @@ INDEX = f"""
             {lines("Our coffee", id_="coffee-title", cls="h2 h2--xl")}
           </div>
         </div>
-        <p data-fade><a class="link" href="./coffee">See the coffee {ARROW}</a></p>
+        <p data-fade><a class="link" href="./shop#coffee">Shop coffee {ARROW}</a></p>
       </div>
       <ul class="coffees" data-stagger>{COFFEE_LIST}</ul>
     </div>
@@ -358,7 +445,7 @@ INDEX = f"""
           <li>{NO_ICON}No colourings</li>
           <li>{NO_ICON}No additives</li>
         </ul>
-        <p data-fade><a class="link link--honey" href="./honey">See the honey {ARROW}</a></p>
+        <p data-fade><a class="link link--honey" href="./shop#honey">Shop honey {ARROW}</a></p>
       </div>
       <div class="chapter__media chapter__media--honey">
         <img class="honey-badge honey-badge--chapter" src="./images/noosa-tropical-farm-honey.svg" alt="Noosa Tropical Farm Honey" width="350" height="350" loading="lazy" data-pop>
@@ -396,10 +483,10 @@ COFFEE = f"""
     <div class="wrap">
       <div class="section-head">
         {lines("Roasted coffee", id_="roasted-title", cls="h2 h2--xl")}
-        <p class="lede" data-fade>Choose a size and send us an enquiry. We&rsquo;ll reply with price and availability.</p>
+        <p class="lede" data-fade>Choose a size and add it to your cart. {POSTAGE_LINE}</p>
       </div>
       <div class="cards cards--2" data-products="sunrise-blend,single-origin-brazilian,single-origin-colombian,decaf-colombian-tumbaga">
-        <noscript><p>See our roasted coffee range, or <a href="./contact">send an enquiry</a>.</p></noscript>
+        <noscript><p>Online ordering needs JavaScript. You can also <a href="./contact">send us an enquiry</a>.</p></noscript>
       </div>
     </div>
   </section>
@@ -408,6 +495,8 @@ COFFEE = f"""
 {CTA}
 </main>
 """
+
+BULK_LINE = f"""<p class="bulk-line" data-fade><span>Bulk sizes (3kg and 30kg):</span> <a class="link" href="./contact?product=raw-honey">send an enquiry {ARROW}</a></p>"""
 
 HONEY = f"""
 <main id="main">
@@ -418,8 +507,8 @@ HONEY = f"""
         {lines("Pure raw honey,", "with nothing added", tag="h1", cls="h1", id_="page-title", intro=True)}
         <p class="lede" data-intro data-fade>Raw honey from Noosa Tropical Farm, in 500g, 1kg, 3kg and 30kg. Also honeycomb, packed in 250g tubs.</p>
         <div class="actions" data-intro data-fade>
-          <a class="btn btn--honey" href="./contact?product=raw-honey"><span>Enquire about honey</span> {ARROW}</a>
-          <a class="btn btn--light-line" href="#raw-honey"><span>See sizes</span></a>
+          <a class="btn btn--honey" href="#honey"><span>Shop honey</span> {ARROW}</a>
+          <a class="btn btn--light-line" href="./contact?product=raw-honey"><span>Bulk enquiry</span></a>
         </div>
       </div>
       <figure class="honey-hero__media" data-intro>
@@ -445,11 +534,12 @@ HONEY = f"""
     <div class="wrap">
       <div class="section-head">
         {lines("Honey and honeycomb", id_="honey-title", cls="h2 h2--xl")}
-        <p class="lede" data-fade>Choose a size and send us an enquiry. We&rsquo;ll reply with price and availability.</p>
+        <p class="lede" data-fade>Choose a size and add it to your cart. {POSTAGE_LINE}</p>
       </div>
       <div class="cards cards--2 cards--honey" data-products="raw-honey,honeycomb">
-        <noscript><p>Raw honey in 500g, 1kg, 3kg and 30kg; honeycomb in 250g tubs. <a href="./contact">Send an enquiry</a>.</p></noscript>
+        <noscript><p>Online ordering needs JavaScript. You can also <a href="./contact">send us an enquiry</a>.</p></noscript>
       </div>
+      {BULK_LINE}
     </div>
   </section>
 {CTA}
@@ -534,16 +624,103 @@ CONTACT = f"""
 </main>
 """
 
+SHOP = f"""
+<main id="main">
+  <section class="page-hero page-hero--shop" aria-labelledby="page-title">
+    <div class="wrap page-hero__grid">
+      <div class="page-hero__text">
+        {lines("Shop", tag="h1", cls="h1", id_="page-title", intro=True)}
+        <p class="lede" data-intro data-fade>Coffee roasted in Noosa and raw honey from Noosa Tropical Farm, delivered Australia wide.</p>
+        <p class="ship-note" data-intro data-fade>{POSTAGE_LINE}</p>
+        <div class="actions" data-intro data-fade>
+          <a class="btn" href="#coffee"><span>Shop coffee</span> {ARROW}</a>
+          <a class="btn btn--line" href="#honey"><span>Shop honey</span> {ARROW}</a>
+        </div>
+      </div>
+      <figure class="page-hero__media" data-intro data-parallax="-.06">
+        <div class="frame" data-veil><img src="./images/coffee-bags.webp" alt="{COFFEE_ALT}" width="683" height="738" fetchpriority="high"></div>
+        <img class="page-hero__badge" src="./images/noosa-coffee-co.svg" alt="Noosa Coffee Co" width="350" height="350" data-pop>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section shop-section" id="coffee" aria-labelledby="coffee-title">
+    <div class="wrap">
+      <div class="section-head">
+        {lines("Coffee", id_="coffee-title", cls="h2 h2--xl")}
+        <p class="lede" data-fade>Arabica beans, roasted in Noosa by Noosa Coffee Co.</p>
+      </div>
+      <div class="cards cards--4" data-products="sunrise-blend,single-origin-brazilian,single-origin-colombian,decaf-colombian-tumbaga">
+        <noscript><p>Online ordering needs JavaScript. You can also <a href="./contact">send us an enquiry</a>.</p></noscript>
+      </div>
+    </div>
+  </section>
+
+  <section class="section shop-section shop-section--honey" id="honey" aria-labelledby="honey-title">
+    <div class="wrap">
+      <div class="section-head">
+        {lines("Honey", id_="honey-title", cls="h2 h2--xl")}
+        <p class="lede" data-fade>Pure raw honey from Noosa Tropical Farm. No preservatives, no colourings, no additives.</p>
+      </div>
+      <div class="shop-honey">
+        <div class="cards cards--honey" data-products="raw-honey,honeycomb">
+          <noscript><p>Online ordering needs JavaScript. You can also <a href="./contact">send us an enquiry</a>.</p></noscript>
+        </div>
+        <aside class="bulk-card" aria-labelledby="bulk-title" data-fade>
+          <img class="bulk-card__badge honey-badge" src="./images/noosa-tropical-farm-honey.svg" alt="" width="350" height="350" loading="lazy">
+          <h3 class="bulk-card__title" id="bulk-title">Bulk sizes (3kg and 30kg)</h3>
+          <p>Our 3kg and 30kg raw honey isn&rsquo;t sold online. Send us an enquiry and we&rsquo;ll get back to you.</p>
+          <p><a class="link" href="./contact?product=raw-honey">Send an enquiry {ARROW}</a></p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section delivery" id="delivery" aria-labelledby="delivery-title">
+    <div class="wrap delivery__grid">
+      {lines("Delivery", id_="delivery-title", cls="h2 h2--xl")}
+      <dl class="spec" data-fade>
+        <div><dt>Where we deliver</dt><dd>Australia wide.</dd></div>
+        <div><dt>Postage</dt><dd>{POSTAGE_LINE}</dd></div>
+        <div><dt>Questions about an order?</dt><dd><a class="link" href="./contact">Contact us {ARROW}</a></dd></div>
+      </dl>
+      <!-- TODO: refund policy text from Nicky -->
+    </div>
+  </section>
+</main>
+"""
+
+THANKS = f"""
+<main id="main">
+  <section class="contact thanks" aria-labelledby="page-title">
+    <div class="wrap">
+      <div class="success is-shown thanks__box" data-clear-cart>
+        <span class="success__tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span>
+        <h1 class="h2" id="page-title">Thank you, your order is confirmed.</h1>
+        <p>You&rsquo;ll receive a receipt by email, and we&rsquo;ll be in touch when it&rsquo;s on its way.</p>
+        <p><a class="btn btn--light" href="./shop"><span>Back to the shop</span> {ARROW}</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+"""
+
 PAGES = {
     "index.html": ("Noosa Roasted Coffee &amp; Raw Honey | Noosa Food &amp; Coffee Co",
                    "Sunrise Blend and single origin coffees roasted in Noosa, and pure raw honey and honeycomb sourced from Noosa, Queensland.",
                    INDEX),
     "coffee.html": ("Roasted Coffee from Noosa | Noosa Coffee Co",
-                    "Sunrise Blend, Single Origin Brazilian, Single Origin Colombian and Decaf Colombian Tumbaga, roasted in Noosa by Noosa Coffee Co. In 250g, 500g and 1kg bags.",
+                    "Sunrise Blend, Single Origin Brazilian, Single Origin Colombian and Decaf Colombian Tumbaga, roasted in Noosa by Noosa Coffee Co. 250g, 500g and 1kg bags from $16. Order online, free postage on orders of $55 and over.",
                     COFFEE),
     "honey.html": ("Pure Raw Honey &amp; Honeycomb | Noosa Tropical Farm",
-                   "Pure raw honey with no preservatives, colourings or additives, in 500g, 1kg, 3kg and 30kg, and honeycomb in 250g tubs. From Noosa Heads, Queensland.",
+                   "Pure raw honey with no preservatives, colourings or additives, from $11 for 500g, and honeycomb in 250g tubs. Order online with free postage on orders of $55 and over, or enquire about 3kg and 30kg.",
                    HONEY),
+    "shop.html": ("Shop Coffee &amp; Honey Online | Noosa Food &amp; Coffee Co",
+                  "Buy Noosa Coffee Co roasted coffee and Noosa Tropical Farm raw honey and honeycomb online. Delivered Australia wide, free postage on orders of $55 and over.",
+                  SHOP),
+    "thank-you.html": ("Thank you for your order | Noosa Food &amp; Coffee Co",
+                       "Your order is confirmed.",
+                       THANKS),
     "contact.html": ("Contact &amp; Enquiries | Noosa Food &amp; Coffee Co",
                      "Questions, orders or bulk and café enquiries for roasted coffee, raw honey and honeycomb. Noosa Heads, Queensland, Australia.",
                      CONTACT),

@@ -47,7 +47,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..600&amp;family=Fraunces:opsz,wght,SOFT@9..144,300..500,0..100&amp;display=swap">
-<link rel="stylesheet" href="./css/style.css?v=b56d1a55">
+<link rel="stylesheet" href="./css/style.css?v=279408d5">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -61,9 +61,12 @@
       <img src="./images/logo-light.svg" alt="" width="550" height="557">
     </a>
     <nav class="nav" aria-label="Main">
-      <a href="./" aria-current="page">Home</a><a href="./coffee">Coffee</a><a href="./honey">Honey</a><a href="./contact">Contact</a>
+      <a href="./" aria-current="page">Home</a><a href="./coffee">Coffee</a><a href="./honey">Honey</a><a href="./shop">Shop</a><a href="./contact">Contact</a>
       <a class="btn btn--light-line btn--sm" href="./contact"><span>Enquire</span></a>
     </nav>
+    <button class="cart-btn" type="button" data-cart-open aria-controls="cart" aria-expanded="false" aria-label="Cart, empty">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8.5h15l-1.2 11.5H5.7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.8 8.5V7a3.2 3.2 0 0 1 6.4 0v1.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="cart-btn__count" data-cart-count hidden>0</span>
+    </button>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu">
       <span class="menu-toggle__label">Menu</span><span class="menu-toggle__icon" aria-hidden="true"></span>
     </button>
@@ -71,12 +74,46 @@
 </header>
 <div class="mobile-menu" id="mobile-menu">
   <nav aria-label="Mobile">
-    <ul><li><a href="./" aria-current="page">Home</a></li><li><a href="./coffee">Coffee</a></li><li><a href="./honey">Honey</a></li><li><a href="./contact">Contact</a></li></ul>
+    <ul><li><a href="./" aria-current="page">Home</a></li><li><a href="./coffee">Coffee</a></li><li><a href="./honey">Honey</a></li><li><a href="./shop">Shop</a></li><li><a href="./contact">Contact</a></li></ul>
   </nav>
   <div class="mobile-menu__foot">
     <a class="btn btn--light" href="./contact"><span>Contact us</span> <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
     <p>Noosa Heads, Queensland, Australia</p>
   </div>
+</div>
+<div class="cart is-empty" id="cart">
+  <div class="cart__overlay" data-cart-close></div>
+  <section class="cart__panel" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+    <div class="cart__head">
+      <h2 class="cart__title" id="cart-title">Your cart</h2>
+      <button class="cart__close" type="button" data-cart-close aria-label="Close cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="1.5"/></svg></button>
+    </div>
+    <p class="cart__added" data-cart-added role="status" hidden></p>
+    <div class="cart__ship">
+      <p data-cart-ship-text>Spend <strong>$55.00</strong> more for free postage</p>
+      <div class="cart__bar" aria-hidden="true"><span data-cart-bar></span></div>
+    </div>
+    <div class="cart__body" data-lenis-prevent>
+      <ul class="cart__lines" data-cart-lines></ul>
+      <div class="cart__empty">
+        <p class="cart__empty-title">Your cart is empty</p>
+        <p class="cart__empty-links"><a class="link" href="./shop#coffee">Shop coffee <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a><a class="link" href="./shop#honey">Shop honey <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a></p>
+      </div>
+    </div>
+    <div class="cart__foot">
+      <dl class="cart__totals">
+        <div><dt>Subtotal</dt><dd data-cart-sub>$0.00</dd></div>
+        <div><dt>Postage</dt><dd data-cart-post>$17.00</dd></div>
+        <div class="cart__grand"><dt>Total</dt><dd data-cart-total>$0.00</dd></div>
+      </dl>
+      <div class="cart__msg" data-cart-msg role="status" hidden>
+        <p data-cart-msg-text></p>
+        <a class="link" href="./contact">Contact us <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+      </div>
+      <button class="btn btn--lg cart__checkout" type="button" data-checkout><span>Checkout</span> <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+      <p class="cart__secure">Secure payment by Stripe</p>
+    </div>
+  </section>
 </div>
 
 <main id="main">
@@ -106,7 +143,7 @@
             <h2 class="h2 h2--xl" id="coffee-title" data-lines><span class="ln"><span class="ln__in">Our coffee</span></span></h2>
           </div>
         </div>
-        <p data-fade><a class="link" href="./coffee">See the coffee <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a></p>
+        <p data-fade><a class="link" href="./shop#coffee">Shop coffee <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a></p>
       </div>
       <ul class="coffees" data-stagger><li class="coffees__item"><h3 class="coffees__name">Sunrise Blend</h3><p class="coffees__notes">Delivers a heavy body, thick crema and an intense milk chocolate, dried fruit and hazelnut note.</p></li><li class="coffees__item"><h3 class="coffees__name">Single Origin Brazilian</h3><p class="coffees__notes">Offers crisp lemon and orange acidity together with smooth caramel notes, which linger in a nutty finish.</p></li><li class="coffees__item"><h3 class="coffees__name">Single Origin Colombian</h3><p class="coffees__notes">Offers milk chocolate, brown sugar and citrus notes.</p></li><li class="coffees__item"><h3 class="coffees__name">Decaf Colombian Tumbaga</h3><p class="coffees__notes">Offers milk chocolate, fruit and caramel notes.</p></li></ul>
     </div>
@@ -124,7 +161,7 @@
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 19L19 5" stroke="currentColor" stroke-width="1.5"/></svg>No colourings</li>
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 19L19 5" stroke="currentColor" stroke-width="1.5"/></svg>No additives</li>
         </ul>
-        <p data-fade><a class="link link--honey" href="./honey">See the honey <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a></p>
+        <p data-fade><a class="link link--honey" href="./shop#honey">Shop honey <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a></p>
       </div>
       <div class="chapter__media chapter__media--honey">
         <img class="honey-badge honey-badge--chapter" src="./images/noosa-tropical-farm-honey.svg" alt="Noosa Tropical Farm Honey" width="350" height="350" loading="lazy" data-pop>
@@ -164,7 +201,7 @@
       </div>
       <div class="footer__col">
         <h2>Pages</h2>
-        <ul><li><a href="./">Home</a></li><li><a href="./coffee">Coffee</a></li><li><a href="./honey">Honey</a></li><li><a href="./contact">Contact</a></li></ul>
+        <ul><li><a href="./">Home</a></li><li><a href="./coffee">Coffee</a></li><li><a href="./honey">Honey</a></li><li><a href="./shop">Shop</a></li><li><a href="./contact">Contact</a></li></ul>
       </div>
       <div class="footer__col">
         <h2>Our labels</h2>
@@ -180,8 +217,8 @@
     </div>
   </div>
 </footer>
-<script src="./js/products.js?v=b12836f8"></script>
-<script src="./js/main.js?v=d6ef26b3"></script>
+<script src="./js/products.js?v=00da9004"></script>
+<script src="./js/main.js?v=bf1f1669"></script>
 <script src="./js/vendor/gsap.min.js" defer></script>
 <script src="./js/vendor/ScrollTrigger.min.js" defer></script>
 <script src="./js/vendor/lenis.min.js" defer></script>

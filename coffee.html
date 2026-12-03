@@ -5,14 +5,14 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://noosafoodandcoffeeco.com.au/#org", "name": "Noosa Food & Coffee Co", "url": "https://noosafoodandcoffeeco.com.au/", "logo": "https://noosafoodandcoffeeco.com.au/images/og-image.jpg", "description": "Coffee roasted in Noosa by Noosa Coffee Co, and pure raw honey and honeycomb from Noosa Tropical Farm.", "address": {"@type": "PostalAddress", "addressLocality": "Noosa Heads", "addressRegion": "QLD", "addressCountry": "AU"}, "areaServed": "AU", "brand": [{"@type": "Brand", "name": "Noosa Coffee Co"}, {"@type": "Brand", "name": "Noosa Tropical Farm"}]}, {"@type": "WebSite", "@id": "https://noosafoodandcoffeeco.com.au/#site", "name": "Noosa Food & Coffee Co", "url": "https://noosafoodandcoffeeco.com.au/", "publisher": {"@id": "https://noosafoodandcoffeeco.com.au/#org"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://noosafoodandcoffeeco.com.au/"}, {"@type": "ListItem", "position": 2, "name": "Coffee", "item": "https://noosafoodandcoffeeco.com.au/coffee"}]}]}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Roasted Coffee from Noosa | Noosa Coffee Co</title>
-<meta name="description" content="Sunrise Blend, Single Origin Brazilian, Single Origin Colombian and Decaf Colombian Tumbaga, roasted in Noosa by Noosa Coffee Co. In 250g, 500g and 1kg bags.">
+<meta name="description" content="Sunrise Blend, Single Origin Brazilian, Single Origin Colombian and Decaf Colombian Tumbaga, roasted in Noosa by Noosa Coffee Co. 250g, 500g and 1kg bags from $16. Order online, free postage on orders of $55 and over.">
 <link rel="canonical" href="https://noosafoodandcoffeeco.com.au/coffee">
 <meta name="theme-color" content="#151515">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Noosa Food &amp; Coffee Co">
 <meta property="og:locale" content="en_AU">
 <meta property="og:title" content="Roasted Coffee from Noosa | Noosa Coffee Co">
-<meta property="og:description" content="Sunrise Blend, Single Origin Brazilian, Single Origin Colombian and Decaf Colombian Tumbaga, roasted in Noosa by Noosa Coffee Co. In 250g, 500g and 1kg bags.">
+<meta property="og:description" content="Sunrise Blend, Single Origin Brazilian, Single Origin Colombian and Decaf Colombian Tumbaga, roasted in Noosa by Noosa Coffee Co. 250g, 500g and 1kg bags from $16. Order online, free postage on orders of $55 and over.">
 <meta property="og:url" content="https://noosafoodandcoffeeco.com.au/coffee">
 <meta property="og:image" content="https://noosafoodandcoffeeco.com.au/images/og-image.jpg">
 <meta property="og:image:width" content="1200">
@@ -47,7 +47,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..600&amp;family=Fraunces:opsz,wght,SOFT@9..144,300..500,0..100&amp;display=swap">
-<link rel="stylesheet" href="./css/style.css?v=b56d1a55">
+<link rel="stylesheet" href="./css/style.css?v=279408d5">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -61,9 +61,12 @@
       <img src="./images/logo-light.svg" alt="" width="550" height="557">
     </a>
     <nav class="nav" aria-label="Main">
-      <a href="./">Home</a><a href="./coffee" aria-current="page">Coffee</a><a href="./honey">Honey</a><a href="./contact">Contact</a>
+      <a href="./">Home</a><a href="./coffee" aria-current="page">Coffee</a><a href="./honey">Honey</a><a href="./shop">Shop</a><a href="./contact">Contact</a>
       <a class="btn btn--light-line btn--sm" href="./contact"><span>Enquire</span></a>
     </nav>
+    <button class="cart-btn" type="button" data-cart-open aria-controls="cart" aria-expanded="false" aria-label="Cart, empty">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8.5h15l-1.2 11.5H5.7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.8 8.5V7a3.2 3.2 0 0 1 6.4 0v1.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="cart-btn__count" data-cart-count hidden>0</span>
+    </button>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu">
       <span class="menu-toggle__label">Menu</span><span class="menu-toggle__icon" aria-hidden="true"></span>
     </button>
@@ -71,12 +74,46 @@
 </header>
 <div class="mobile-menu" id="mobile-menu">
   <nav aria-label="Mobile">
-    <ul><li><a href="./">Home</a></li><li><a href="./coffee" aria-current="page">Coffee</a></li><li><a href="./honey">Honey</a></li><li><a href="./contact">Contact</a></li></ul>
+    <ul><li><a href="./">Home</a></li><li><a href="./coffee" aria-current="page">Coffee</a></li><li><a href="./honey">Honey</a></li><li><a href="./shop">Shop</a></li><li><a href="./contact">Contact</a></li></ul>
   </nav>
   <div class="mobile-menu__foot">
     <a class="btn btn--light" href="./contact"><span>Contact us</span> <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
     <p>Noosa Heads, Queensland, Australia</p>
   </div>
+</div>
+<div class="cart is-empty" id="cart">
+  <div class="cart__overlay" data-cart-close></div>
+  <section class="cart__panel" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+    <div class="cart__head">
+      <h2 class="cart__title" id="cart-title">Your cart</h2>
+      <button class="cart__close" type="button" data-cart-close aria-label="Close cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="1.5"/></svg></button>
+    </div>
+    <p class="cart__added" data-cart-added role="status" hidden></p>
+    <div class="cart__ship">
+      <p data-cart-ship-text>Spend <strong>$55.00</strong> more for free postage</p>
+      <div class="cart__bar" aria-hidden="true"><span data-cart-bar></span></div>
+    </div>
+    <div class="cart__body" data-lenis-prevent>
+      <ul class="cart__lines" data-cart-lines></ul>
+      <div class="cart__empty">
+        <p class="cart__empty-title">Your cart is empty</p>
+        <p class="cart__empty-links"><a class="link" href="./shop#coffee">Shop coffee <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a><a class="link" href="./shop#honey">Shop honey <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a></p>
+      </div>
+    </div>
+    <div class="cart__foot">
+      <dl class="cart__totals">
+        <div><dt>Subtotal</dt><dd data-cart-sub>$0.00</dd></div>
+        <div><dt>Postage</dt><dd data-cart-post>$17.00</dd></div>
+        <div class="cart__grand"><dt>Total</dt><dd data-cart-total>$0.00</dd></div>
+      </dl>
+      <div class="cart__msg" data-cart-msg role="status" hidden>
+        <p data-cart-msg-text></p>
+        <a class="link" href="./contact">Contact us <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+      </div>
+      <button class="btn btn--lg cart__checkout" type="button" data-checkout><span>Checkout</span> <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+      <p class="cart__secure">Secure payment by Stripe</p>
+    </div>
+  </section>
 </div>
 
 <main id="main">
@@ -98,10 +135,10 @@
     <div class="wrap">
       <div class="section-head">
         <h2 class="h2 h2--xl" id="roasted-title" data-lines><span class="ln"><span class="ln__in">Roasted coffee</span></span></h2>
-        <p class="lede" data-fade>Choose a size and send us an enquiry. We&rsquo;ll reply with price and availability.</p>
+        <p class="lede" data-fade>Choose a size and add it to your cart. Free postage on orders of $55 and over. $17 flat rate otherwise.</p>
       </div>
       <div class="cards cards--2" data-products="sunrise-blend,single-origin-brazilian,single-origin-colombian,decaf-colombian-tumbaga">
-        <noscript><p>See our roasted coffee range, or <a href="./contact">send an enquiry</a>.</p></noscript>
+        <noscript><p>Online ordering needs JavaScript. You can also <a href="./contact">send us an enquiry</a>.</p></noscript>
       </div>
     </div>
   </section>
@@ -133,7 +170,7 @@
       </div>
       <div class="footer__col">
         <h2>Pages</h2>
-        <ul><li><a href="./">Home</a></li><li><a href="./coffee">Coffee</a></li><li><a href="./honey">Honey</a></li><li><a href="./contact">Contact</a></li></ul>
+        <ul><li><a href="./">Home</a></li><li><a href="./coffee">Coffee</a></li><li><a href="./honey">Honey</a></li><li><a href="./shop">Shop</a></li><li><a href="./contact">Contact</a></li></ul>
       </div>
       <div class="footer__col">
         <h2>Our labels</h2>
@@ -149,8 +186,8 @@
     </div>
   </div>
 </footer>
-<script src="./js/products.js?v=b12836f8"></script>
-<script src="./js/main.js?v=d6ef26b3"></script>
+<script src="./js/products.js?v=00da9004"></script>
+<script src="./js/main.js?v=bf1f1669"></script>
 <script src="./js/vendor/gsap.min.js" defer></script>
 <script src="./js/vendor/ScrollTrigger.min.js" defer></script>
 <script src="./js/vendor/lenis.min.js" defer></script>

@@ -1,16 +1,24 @@
 /*
-  Noosa Food & Coffee Co — product catalogue
+  Noosa Food & Coffee Co — product catalogue and shop settings
   ------------------------------------------------------------
-  Single source of truth for every product card on the site.
-  Cards on coffee.html and honey.html are rendered from this list
-  by js/main.js, and the contact form reads it to fill the
-  "Size" options.
+  Single source of truth for every product card, the cart and the
+  shop structured data (read by _build/build.py at build time).
 
-  Shop-ready: when online ordering is added, give each option a
-  price (e.g. { label: "250g", price: 18.5, sku: "NCC-SO-250" }) and swap
-  the "Enquire" button in renderCard() for "Add to cart". No markup
-  or styling needs to change.
+  - Prices are in AUD cents. An option with a "sku" is sold online;
+    an option without one (3kg and 30kg honey) stays enquiry only.
+  - The checkout Worker (../noosa-checkout-worker/src/index.js) keeps
+    its own copy of the skus, prices and postage rule. If you change a
+    price or the postage rule here, change it there too.
 */
+window.NFC_SHOP = {
+  currency: "AUD",
+  freeShippingThreshold: 5500, // cents: free postage from $55 (products subtotal)
+  flatShipping: 1700,          // cents: $17 flat rate under the threshold
+  country: "AU",
+  // Cloudflare Worker URL ending in /checkout, filled in once it is deployed.
+  CHECKOUT_ENDPOINT: ""
+};
+
 window.NFC_PRODUCTS = [
   {
     id: "sunrise-blend",
@@ -20,7 +28,11 @@ window.NFC_PRODUCTS = [
     enquiry: "Roasted coffee",
     description: "Delivers a heavy body, thick crema and an intense milk chocolate, dried fruit and hazelnut note.",
     optionLabel: "Size",
-    options: [{ label: "250g" }, { label: "500g" }, { label: "1kg" }]
+    options: [
+      { label: "250g", sku: "sunrise-250", price: 1600, image: "./images/shop/sunrise-250g.webp", alt: "Noosa Coffee Co Sunrise Blend roasted coffee beans, 250g bag" },
+      { label: "500g", sku: "sunrise-500", price: 3000, image: "./images/shop/sunrise-500g.webp", alt: "Noosa Coffee Co Sunrise Blend roasted coffee beans, 500g bag" },
+      { label: "1kg", sku: "sunrise-1000", price: 5500, image: "./images/shop/sunrise-1kg.webp", alt: "Noosa Coffee Co Sunrise Blend roasted coffee beans, 1kg bag" }
+    ]
   },
   {
     id: "single-origin-brazilian",
@@ -30,7 +42,9 @@ window.NFC_PRODUCTS = [
     enquiry: "Roasted coffee",
     description: "Offers crisp lemon and orange acidity together with smooth caramel notes, which linger in a nutty finish.",
     optionLabel: "Size",
-    options: [{ label: "500g" }]
+    options: [
+      { label: "500g", sku: "brazilian-500", price: 3500, image: "./images/shop/brazilian-500g.webp", alt: "Noosa Coffee Co Single Origin Brazilian Arabica coffee beans, 500g bag" }
+    ]
   },
   {
     id: "single-origin-colombian",
@@ -40,7 +54,9 @@ window.NFC_PRODUCTS = [
     enquiry: "Roasted coffee",
     description: "Offers milk chocolate, brown sugar and citrus notes.",
     optionLabel: "Size",
-    options: [{ label: "500g" }]
+    options: [
+      { label: "500g", sku: "colombian-500", price: 3500, image: "./images/shop/colombian-500g.webp", alt: "Noosa Coffee Co Single Origin Colombian Arabica coffee beans, 500g bag" }
+    ]
   },
   {
     id: "decaf-colombian-tumbaga",
@@ -50,21 +66,24 @@ window.NFC_PRODUCTS = [
     enquiry: "Roasted coffee",
     description: "Offers milk chocolate, fruit and caramel notes.",
     optionLabel: "Size",
-    options: [{ label: "500g" }]
+    options: [
+      { label: "500g", sku: "decaf-500", price: 3250, image: "./images/shop/decaf-500g.webp", alt: "Noosa Coffee Co Colombia Tumbaga Decaf roasted coffee beans, 500g bag" }
+    ]
   },
   {
     id: "raw-honey",
-    name: "Pure raw honey",
+    name: "Pure Raw Honey",
     brand: "Noosa Tropical Farm",
     category: "honey",
     enquiry: "Raw honey",
     description: "Pure raw honey with no preservatives, colourings or additives.",
     optionLabel: "Size",
-    options: [{ label: "500g" }, { label: "1kg" }, { label: "3kg" }, { label: "30kg" }],
-    image: "./images/honey.webp",
-    width: 683,
-    height: 1024,
-    alt: "Noosa Tropical Farm raw honey in two 500g jars and a tub with yellow lids, on grey stone"
+    options: [
+      { label: "500g", sku: "honey-500", price: 1100, image: "./images/shop/honey-500g.webp", alt: "Noosa Tropical Farm pure raw honey, 500g squeeze bottle" },
+      { label: "1kg", sku: "honey-1000", price: 1500, image: "./images/shop/honey-1kg.webp", alt: "Noosa Tropical Farm honey, 1kg tub" },
+      { label: "3kg" },
+      { label: "30kg" }
+    ]
   },
   {
     id: "honeycomb",
@@ -74,11 +93,10 @@ window.NFC_PRODUCTS = [
     enquiry: "Honeycomb",
     description: "Honeycomb, packed in 250g tubs.",
     optionLabel: "Size",
-    options: [{ label: "250g" }],
-    image: "./images/honeycomb.webp",
-    width: 683,
-    height: 670,
-    alt: "Two pieces of golden honeycomb on a wooden board"
+    options: [
+      // TODO: replace with Nicky's honeycomb photo when it arrives
+      { label: "250g tub", sku: "honeycomb-250", price: 1250, image: "./images/shop/honeycomb-250g-temp.webp", alt: "A piece of golden honeycomb beside a wooden honey dipper" }
+    ]
   }
 ];
 
@@ -94,3 +112,15 @@ window.NFC_ENQUIRY_EXTRA = {
   },
   Other: { optionLabel: "Size", options: [] }
 };
+
+/* Flat lookup by sku, built once: { "sunrise-250": { sku, name, size, price, image, ... } } */
+window.NFC_SKUS = (function () {
+  var out = {};
+  window.NFC_PRODUCTS.forEach(function (p) {
+    p.options.forEach(function (o) {
+      if (!o.sku) return;
+      out[o.sku] = { sku: o.sku, product: p.id, name: p.name, size: o.label, price: o.price, image: o.image, alt: o.alt, category: p.category };
+    });
+  });
+  return out;
+})();
