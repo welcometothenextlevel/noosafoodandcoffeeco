@@ -408,11 +408,13 @@ body.menu-open { overflow: hidden; }
 .place__frame { height: clamp(360px, 54vw, 760px); overflow: hidden; }
 .place__img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 78%; transform-origin: 50% 60%; }
 .place__note {
-  position: absolute; left: var(--gutter); bottom: clamp(20px, 3vw, 44px);
+  position: absolute; left: var(--gutter); top: clamp(20px, 3vw, 44px);
   background: var(--paper); padding: 20px 24px; max-width: min(25rem, calc(100% - var(--gutter) * 2));
   font-size: .95rem; line-height: 1.5;
 }
 .place__note strong { display: block; font-family: var(--serif); font-weight: 400; font-size: 1.3rem; color: var(--ink); margin-bottom: 2px; }
+/* Phones: caption sits on the sky; crop left so the sand and swimmers stay in view (Nicky) */
+@media (max-width: 700px) { .place__img { object-position: 30% 78%; } }
 
 /* ---------- Sizes ---------- */
 .sizes { --s: .64; }
