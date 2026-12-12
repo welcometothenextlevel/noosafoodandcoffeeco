@@ -291,6 +291,33 @@ CTA = f"""
 """
 
 
+# ---------- Stockists (home, very bottom; Nicky 2026-12-12) ----------
+# One row per store: (name shown under the logo, logo file in images/stockists/, logo alt).
+# To add a store, add a line here and rebuild. A new chain needs its logo SVG/PNG in images/stockists/.
+STOCKISTS = [
+    ("Noosa", "iga.svg", "IGA"),
+    ("Sunrise Beach", "iga.svg", "IGA"),
+    ("Garnet St, Cooroy", "iga.svg", "IGA"),
+    ("Caloundra", "iga.svg", "IGA"),
+    ("Bardon, Brisbane", "iga.svg", "IGA"),
+]
+STOCKIST_CARDS = "".join(
+    f'<li class="stockist" data-fade><img class="stockist__logo" src="./images/stockists/{logo}" alt="{alt}" width="300" height="194" loading="lazy" decoding="async"><span class="stockist__name">{alt} {name}</span></li>'
+    for name, logo, alt in STOCKISTS
+)
+STOCKIST_SECTION = f"""
+<section class="stockists" aria-labelledby="stockists-title">
+  <div class="wrap">
+    <div class="stockists__head">
+      {lines("Find us in store", id_="stockists-title")}
+      <p data-fade>You can also pick up our products at these stores.</p>
+    </div>
+    <ul class="stockists__grid" role="list">{STOCKIST_CARDS}</ul>
+  </div>
+</section>
+"""
+
+
 def footer():
     links = "".join(f'<li><a href="./{clean(href)}">{label}</a></li>' for href, label in NAV)
     return f"""<footer class="site-footer on-dark">
@@ -460,6 +487,7 @@ INDEX = f"""
     <figcaption class="place__note" data-fade><strong>Noosa Heads, Queensland</strong>Home of Noosa Food &amp; Coffee Co, where our coffee is roasted and where our honey is sourced.</figcaption>
   </figure>
 {CTA}
+{STOCKIST_SECTION}
 </main>
 """
 
