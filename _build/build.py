@@ -298,6 +298,7 @@ STOCKISTS = [
     ("Noosa", "iga.svg", "IGA"),
     ("Sunrise Beach", "iga.svg", "IGA"),
     ("Garnet St, Cooroy", "iga.svg", "IGA"),
+    ("Cooroy", "iga.svg", "IGA"),
     ("Caloundra", "iga.svg", "IGA"),
     ("Bardon, Brisbane", "iga.svg", "IGA"),
 ]
