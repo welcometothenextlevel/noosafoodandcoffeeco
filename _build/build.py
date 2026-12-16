@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Builds the four pages of the Noosa Food & Coffee Co site.
+"""Builds every page of the Noosa Food & Coffee Co site.
 
 Shared head, header, call to action and footer live here once, so every
 page stays consistent. Run from anywhere:  python3 _build/build.py
 Output goes to the repo root (index.html, coffee.html, honey.html, shop.html,
-thank-you.html, contact.html, 404.html). Prices come from js/products.js (read with node).
-All links and asset paths are relative so the site works on GitHub Pages.
+wholesale.html, shipping-returns.html, thank-you.html, contact.html, 404.html, one page per
+coffee size in coffee/, plus sitemap.xml and merchant-feed.tsv). Prices, barcodes and product
+page names come from js/products.js (read with node).
+All links and asset paths are relative so the site works on GitHub Pages. Templates always
+write "./"; pages inside coffee/ get "../" when they are saved (see write_page).
 
 Motion hooks used by js/motion.js (content stays visible without JS):
   data-intro      first-screen element, hidden only while the intro plays
@@ -54,7 +57,39 @@ def aud(cents):
 
 FREE_FROM = aud(SHOP_CFG["freeShippingThreshold"]).replace(".00", "")
 FLAT = aud(SHOP_CFG["flatShipping"]).replace(".00", "")
+PRODUCT_POSTAGE = f"{FLAT} flat rate Australia wide, free on orders over {FREE_FROM}. Posted within 2 business days."
 POSTAGE_LINE = f"Free postage on orders of {FREE_FROM} and over. {FLAT} flat rate otherwise."
+
+
+# ---------- Public contact details (footer of every page, shipping and returns) ----------
+# TODO: fill in once Nicky confirms which ones to publish, then rebuild. While a value is
+# empty it is left out of the site and the returns text links to the contact page instead.
+CONTACT_EMAIL = ""
+CONTACT_PHONE = ""  # as it should read, e.g. "0400 000 000"
+
+
+def tel(phone):
+    """0400 000 000 -> tel:+61400000000"""
+    digits = "".join(c for c in phone if c.isdigit() or c == "+")
+    return "tel:" + ("+61" + digits[1:] if digits.startswith("0") else digits)
+
+
+CONTACT_LINKS = [x for x in (
+    CONTACT_EMAIL and f'<a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>',
+    CONTACT_PHONE and f'<a href="{tel(CONTACT_PHONE)}">{CONTACT_PHONE}</a>') if x]
+
+
+# One entry per coffee size with its own page: the product, the option, the file and its name
+COFFEE_PAGES = [
+    {"product": prod, "option": o, "file": o["page"] + ".html", "name": f'{prod["name"]} {o["label"]}'}
+    for prod in CAT["products"] for o in prod["options"] if o.get("page")
+]
+BY_FILE = {c["file"]: c for c in COFFEE_PAGES}
+
+
+def site_url(path):
+    """./images/x.webp -> https://.../images/x.webp"""
+    return SITE + path.removeprefix("./")
 
 
 def clean(page):
@@ -62,7 +97,7 @@ def clean(page):
     return "" if page == "index.html" else page[:-5]
 
 
-NAV = [("index.html", "Home"), ("coffee.html", "Coffee"), ("honey.html", "Honey"), ("shop.html", "Shop"), ("contact.html", "Contact")]
+NAV = [("index.html", "Home"), ("coffee.html", "Coffee"), ("honey.html", "Honey"), ("shop.html", "Shop"), ("wholesale.html", "Wholesale"), ("contact.html", "Contact")]
 
 
 def lines(*parts, tag="h2", cls="h2", id_="", intro=False):
@@ -96,7 +131,22 @@ FERN = (ROOT / "images" / "fern.svg").read_text().strip()
 SPRIG_INLINE = FERN.replace("<svg ", '<svg class="cta__sprig" aria-hidden="true" focusable="false" data-draw ', 1)
 
 
-NAMES = {"index.html": "Home", "coffee.html": "Coffee", "honey.html": "Honey", "shop.html": "Shop", "contact.html": "Contact"}
+NAMES = {"index.html": "Home", "coffee.html": "Coffee", "honey.html": "Honey", "shop.html": "Shop", "wholesale.html": "Wholesale",
+         "shipping-returns.html": "Shipping and returns", "contact.html": "Contact",
+         **{c["file"]: c["name"] for c in COFFEE_PAGES}}
+
+
+def product_schema(prod, o, id_, url, **extra):
+    return {
+        "@type": "Product", "@id": id_,
+        "name": f'{prod["name"]} {o["label"]}', "sku": o["sku"], **extra,
+        "description": prod["description"],
+        "image": site_url(o["image"]),
+        "brand": {"@type": "Brand", "name": prod["brand"]},
+        "offers": {"@type": "Offer", "price": f'{o["price"] / 100:.2f}', "priceCurrency": "AUD",
+                   "availability": "https://schema.org/InStock", "url": url,
+                   "seller": {"@id": SITE + "#org"}},
+    }
 
 
 def schema(page):
@@ -112,25 +162,23 @@ def schema(page):
     }
     graph = [org, {"@type": "WebSite", "@id": SITE + "#site", "name": "Noosa Food & Coffee Co", "url": SITE, "publisher": {"@id": SITE + "#org"}}]
     if page != "index.html":
+        trail = [("Home", SITE)]
+        if page in BY_FILE:
+            trail.append(("Coffee", SITE + "coffee"))
+        trail.append((NAMES[page], SITE + clean(page)))
         graph.append({"@type": "BreadcrumbList", "itemListElement": [
-            {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE},
-            {"@type": "ListItem", "position": 2, "name": NAMES[page], "item": SITE + clean(page)}]})
+            {"@type": "ListItem", "position": i, "name": n, "item": u} for i, (n, u) in enumerate(trail, 1)]})
+    if page in BY_FILE:
+        c, url = BY_FILE[page], SITE + clean(page)
+        graph.append(product_schema(c["product"], c["option"], url + "#product", url, gtin13=c["option"]["gtin"]))
     if page == "shop.html":
         for prod in CAT["products"]:
-            section = "coffee" if prod["category"] == "roasted-coffee" else "honey"
             for o in prod["options"]:
                 if not o.get("sku"):
                     continue
-                graph.append({
-                    "@type": "Product", "@id": SITE + "shop#" + o["sku"],
-                    "name": f'{prod["name"]} {o["label"]}', "sku": o["sku"],
-                    "description": prod["description"],
-                    "image": SITE + o["image"].lstrip("./"),
-                    "brand": {"@type": "Brand", "name": prod["brand"]},
-                    "offers": {"@type": "Offer", "price": f'{o["price"] / 100:.2f}', "priceCurrency": "AUD",
-                               "availability": "https://schema.org/InStock", "url": SITE + "shop#" + section,
-                               "seller": {"@id": SITE + "#org"}},
-                })
+                # A coffee's offer points to its own page, honey is sold on the shop page
+                url = SITE + (o["page"] if o.get("page") else "shop#honey")
+                graph.append(product_schema(prod, o, SITE + "shop#" + o["sku"], url))
     return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False) + "</script>"
 
 
@@ -143,8 +191,17 @@ def head(title, desc, page):
         extra = '<meta name="robots" content="noindex">'
     else:
         extra = schema(page)
+    if page == "index.html":
+        # Google Search Console / Merchant Center verification: never change or remove
+        extra += '\n<meta name="google-site-verification" content="N9tycN_c2euW-PCGkNoZECRB9rWfV9nbO_lZdJbVRqs" />'
+    og_type, og_img, og_w, og_h, og_alt = (
+        "website", SITE + "images/og-image.jpg", 1200, 630, "Noosa Food &amp; Coffee Co logo beside Noosa Coffee Co coffee bags")
+    if page in BY_FILE:
+        o = BY_FILE[page]["option"]
+        og_type, og_img, og_w, og_h, og_alt = "product", site_url(o["image"]), 1400, 1400, o["alt"]
+    root = ' data-root="../"' if "/" in page else ""
     return f"""<!doctype html>
-<html lang="en-AU">
+<html lang="en-AU"{root}>
 <head>
 <meta charset="utf-8">
 {extra}
@@ -153,16 +210,16 @@ def head(title, desc, page):
 <meta name="description" content="{desc}">
 {"" if missing else f'<link rel="canonical" href="{url}">'}
 <meta name="theme-color" content="#151515">
-<meta property="og:type" content="website">
+<meta property="og:type" content="{og_type}">
 <meta property="og:site_name" content="Noosa Food &amp; Coffee Co">
 <meta property="og:locale" content="en_AU">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{SITE}images/og-image.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Noosa Food &amp; Coffee Co logo beside Noosa Coffee Co coffee bags">
+<meta property="og:image" content="{og_img}">
+<meta property="og:image:width" content="{og_w}">
+<meta property="og:image:height" content="{og_h}">
+<meta property="og:image:alt" content="{og_alt}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="icon" href="./images/favicon-32.png" sizes="32x32" type="image/png">
@@ -320,7 +377,8 @@ STOCKIST_SECTION = f"""
 
 
 def footer():
-    links = "".join(f'<li><a href="./{clean(href)}">{label}</a></li>' for href, label in NAV)
+    links = "".join(f'<li><a href="./{clean(href)}">{label}</a></li>' for href, label in NAV + [("shipping-returns.html", "Shipping and returns")])
+    contact = "\n        <ul>" + "".join(f"<li>{a}</li>" for a in CONTACT_LINKS) + "</ul>" if CONTACT_LINKS else ""
     return f"""<footer class="site-footer on-dark">
   <div class="footer__band" aria-hidden="true"></div>
   <div class="wrap">
@@ -328,7 +386,7 @@ def footer():
       <div class="footer__brand"><img class="footer__logo" src="./images/logo-light.svg" alt="Noosa Food &amp; Coffee Co" width="550" height="557" loading="lazy"></div>
       <div class="footer__col">
         <h2>Where we are</h2>
-        <p>Noosa Heads,<br>Queensland, Australia</p>
+        <p>Noosa Heads,<br>Queensland, Australia</p>{contact}
       </div>
       <div class="footer__col">
         <h2>Pages</h2>
@@ -417,6 +475,8 @@ HEX_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8.66 5v10
 COFFEE_ALT = "Noosa Coffee Co single origin roasted Arabica coffee beans in a 1kg and a 250g bag, with eucalyptus leaves and roasted beans on a sand backdrop"
 HONEY_ALT = "Noosa Tropical Farm raw honey in two 500g jars and a tub with yellow lids, on grey stone"
 
+WHOLESALE_LINE = f"""<p class="bulk-line" data-fade><span>For caf&eacute;s, restaurants and shops:</span> <a class="link" href="./wholesale">wholesale coffee {ARROW}</a></p>"""
+
 COFFEES = [
     ("Sunrise Blend", "Delivers a heavy body, thick crema and an intense milk chocolate, dried fruit and hazelnut note."),
     ("Single Origin Brazilian", "Offers crisp lemon and orange acidity together with smooth caramel notes, which linger in a nutty finish."),
@@ -458,6 +518,7 @@ INDEX = f"""
         <p data-fade><a class="link" href="./shop#coffee">Shop coffee {ARROW}</a></p>
       </div>
       <ul class="coffees" data-stagger>{COFFEE_LIST}</ul>
+      {WHOLESALE_LINE}
     </div>
   </section>
 
@@ -503,6 +564,7 @@ COFFEE = f"""
       <div class="cards cards--2" data-products="sunrise-blend,single-origin-brazilian,single-origin-colombian,decaf-colombian-tumbaga">
         <noscript><p>Online ordering needs JavaScript. You can also <a href="./contact">send us an enquiry</a>.</p></noscript>
       </div>
+      {WHOLESALE_LINE}
     </div>
   </section>
 
@@ -754,6 +816,258 @@ NOT_FOUND = f"""
 """
 PAGES["404.html"] = ("Page not found | Noosa Food &amp; Coffee Co", "This page doesn&rsquo;t exist.", NOT_FOUND)
 
+# ---------- One page per coffee size ----------
+MINUS = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10" stroke="currentColor" stroke-width="1.5"/></svg>'
+PLUS = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10" stroke="currentColor" stroke-width="1.5"/></svg>'
+
+
+def stepper(label):
+    """Same markup as stepper() in js/main.js, which runs it."""
+    return (f'<div class="qty"><button class="qty__btn" type="button" data-step="-1" aria-label="Decrease {label}">{MINUS}</button>'
+            f'<input class="qty__input" type="number" inputmode="numeric" min="1" max="20" value="1" aria-label="{label}">'
+            f'<button class="qty__btn" type="button" data-step="1" aria-label="Increase {label}">{PLUS}</button></div>')
+
+
+def product_page(c):
+    prod, o = c["product"], c["option"]
+    sizes = [x for x in COFFEE_PAGES if x["product"] is prod]
+    if len(sizes) > 1:
+        pills = "".join(
+            f'<li class="pill"><span aria-current="true">{x["option"]["label"]}</span></li>' if x is c else
+            f'<li class="pill"><a href="./{clean(x["file"])}">{x["option"]["label"]}</a></li>' for x in sizes)
+        size = f'<nav class="product__sizes" aria-labelledby="sizes-label"><p id="sizes-label">Size</p><ul class="pills">{pills}</ul></nav>'
+    else:
+        size = f'<p class="card__size">{o["label"]}</p>'
+    return f"""
+<main id="main">
+  <section class="product" aria-labelledby="page-title">
+    <div class="wrap product__grid">
+      <div class="product__media" data-intro>
+        <div class="frame" data-veil><img src="{o["image"]}" alt="{o["alt"]}" width="1400" height="1400" fetchpriority="high"></div>
+      </div>
+      <div class="product__info" data-product="{prod["id"]}" data-intro data-fade>
+        <p class="card__brand">{prod["brand"]}</p>
+        <h1 class="product__title" id="page-title">{prod["name"]} {o["label"]}</h1>
+        <p class="product__price">{aud(o["price"])}</p>
+        <p class="product__desc">{prod["description"]}</p>
+        {size}
+        <div class="product__buy" data-sku="{o["sku"]}">
+          {stepper("quantity of " + c["name"])}
+          <button class="btn card__add" type="button" data-add><span>Add to cart</span></button>
+        </div>
+        <noscript><p>Online ordering needs JavaScript. You can also <a href="./contact">send us an enquiry</a>.</p></noscript>
+        <p class="product__post">{PRODUCT_POSTAGE}</p>
+        <p class="product__links"><a class="link" href="./coffee">All our coffee {ARROW}</a><a class="link" href="./shop">Back to the shop {ARROW}</a></p>
+      </div>
+    </div>
+  </section>
+{CTA}
+</main>
+"""
+
+
+def short(c):
+    return aud(c["option"]["price"]).replace(".00", "")
+
+
+PRODUCT_DESC = {
+    "sunrise-250": "Sunrise Blend coffee beans, 250g for {p}. Heavy body, thick crema and milk chocolate, dried fruit and hazelnut notes. Roasted in Noosa.",
+    "sunrise-500": "Buy the 500g bag of Sunrise Blend for {p}. Coffee beans roasted in Noosa, with a heavy body, thick crema and milk chocolate, dried fruit and hazelnut notes.",
+    "sunrise-1000": "Sunrise Blend in the 1kg bag, {p}. Roasted in Noosa by Noosa Coffee Co: heavy body, thick crema and milk chocolate, dried fruit and hazelnut notes.",
+    "brazilian-500": "Single origin Brazilian Arabica coffee beans, 500g for {p}. Crisp lemon and orange acidity, smooth caramel notes and a nutty finish. Roasted in Noosa.",
+    "colombian-500": "Single origin Colombian Arabica coffee beans, 500g for {p}. Milk chocolate, brown sugar and citrus notes. Roasted in Noosa by Noosa Coffee Co.",
+    "decaf-500": "Decaf Colombian Tumbaga coffee beans, 500g for {p}. Milk chocolate, fruit and caramel notes. Roasted in Noosa by Noosa Coffee Co.",
+}
+for c in COFFEE_PAGES:
+    PAGES[c["file"]] = (f'{c["name"]} Coffee Beans | Noosa Coffee Co', PRODUCT_DESC[c["option"]["sku"]].format(p=short(c)), product_page(c))
+
+
+# ---------- Wholesale (coffee only) ----------
+COFFEE_PRODUCTS = [p for p in CAT["products"] if p["category"] == "roasted-coffee"]
+
+
+def bag(prod):
+    """The 500g photo, the one size every coffee comes in."""
+    return next(o for o in prod["options"] if o["label"] == "500g")
+
+
+WHOLESALE_CARDS = "".join(
+    f'<li class="card card--bag"><div class="card__media frame" data-veil><img src="{bag(p)["image"]}" alt="{bag(p)["alt"]}" width="1400" height="1400" loading="lazy" decoding="async"></div>'
+    f'<div class="card__body"><h3 class="card__title">{p["name"]}</h3><p class="card__desc">{p["description"]}</p></div></li>'
+    for p in COFFEE_PRODUCTS)
+WHOLESALE_CHECKS = "".join(
+    f'<label class="pill"><input type="checkbox" name="coffees" value="{p["name"]}"><span>{p["name"]}</span></label>' for p in COFFEE_PRODUCTS)
+
+WHOLESALE = f"""
+<main id="main">
+  <section class="page-hero page-hero--shop" aria-labelledby="page-title">
+    <div class="wrap page-hero__grid">
+      <div class="page-hero__text">
+        {lines("A Sunshine Coast", "coffee roaster for", "your caf&eacute; or shop", tag="h1", cls="h1 h1--wholesale", id_="page-title", intro=True)}
+        <p class="lede" data-intro data-fade>Coffee for caf&eacute;s, restaurants and shops, roasted in Noosa by Noosa Coffee Co. There is no minimum order, and we deliver from Gympie to Brisbane.</p>
+        <div class="actions" data-intro data-fade>
+          <a class="btn" href="#enquiry"><span>Ask for prices</span> {ARROW}</a>
+          <a class="btn btn--line" href="#coffees"><span>See the coffees</span></a>
+        </div>
+      </div>
+      <figure class="page-hero__media" data-intro data-parallax="-.06">
+        <div class="frame" data-veil><img src="./images/coffee-beans-wholesale.webp" alt="Roasted coffee beans" width="1100" height="1188" fetchpriority="high"></div>
+        <img class="page-hero__badge" src="./images/noosa-coffee-co.svg" alt="Noosa Coffee Co" width="350" height="350" data-pop>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" id="coffees" aria-labelledby="coffees-title">
+    <div class="wrap">
+      <div class="section-head">
+        {lines("Four coffees", id_="coffees-title", cls="h2 h2--xl")}
+        <p class="lede" data-fade>All roasted in Noosa by Noosa Coffee Co.</p>
+      </div>
+      <ul class="cards cards--4" role="list">{WHOLESALE_CARDS}</ul>
+    </div>
+  </section>
+
+  <section class="section steps" aria-labelledby="steps-title">
+    <div class="wrap">
+      {lines("How it works", id_="steps-title", cls="h2 h2--xl")}
+      <ol class="coffees steps__list" data-stagger>
+        <li class="coffees__item"><h3 class="coffees__name">1. Send an enquiry</h3><p class="coffees__notes">Tell us about your business and which coffees you&rsquo;d like.</p></li>
+        <li class="coffees__item"><h3 class="coffees__name">2. Get your prices</h3><p class="coffees__notes">We reply with wholesale prices for your order.</p></li>
+        <li class="coffees__item"><h3 class="coffees__name">3. We deliver</h3><p class="coffees__notes">Your coffee comes to you, anywhere from Gympie to Brisbane.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="area-title">
+    <div class="wrap delivery__grid">
+      {lines("Where we deliver", id_="area-title", cls="h2 h2--xl")}
+      <div class="area" data-fade>
+        <p class="area__text">We deliver wholesale coffee from Gympie to Brisbane, including Noosa and the Sunshine Coast.</p>
+        <p><a class="link" href="#enquiry">Ask about your suburb {ARROW}</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="stockists stockists--wholesale" aria-labelledby="stockists-title">
+    <div class="wrap">
+      <div class="stockists__head">
+        {lines("Stocked at", id_="stockists-title")}
+        <p data-fade>Our coffee is already on the shelves in these stores.</p>
+      </div>
+      <ul class="stockists__grid" role="list">{STOCKIST_CARDS}</ul>
+    </div>
+  </section>
+
+  <section class="section" id="enquiry" aria-labelledby="enquiry-title">
+    <div class="wrap contact__grid">
+      <div class="contact__aside">
+        {lines("Ask for", "wholesale prices", id_="enquiry-title", cls="h2 h2--xl")}
+        <p class="lede" data-fade>Tell us a little about your business and what you need, and we&rsquo;ll get back to you with prices.</p>
+      </div>
+      <div data-fade>
+        <!-- Same Formspree form as the contact page (xeagdwgd), told apart by the subject line. -->
+        <form class="form" id="wholesale-form" action="https://formspree.io/f/xeagdwgd" method="POST" novalidate>
+          <input type="hidden" name="_subject" value="New wholesale enquiry from the Noosa Food &amp; Coffee Co website">
+          <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">
+          <div class="form__row form__row--2">
+            <div class="field">
+              <label for="business">Business name</label>
+              <input id="business" name="business" type="text" autocomplete="organization" required>
+              <span class="field__error">Please add your business name.</span>
+            </div>
+            <div class="field">
+              <label for="name">Contact name</label>
+              <input id="name" name="name" type="text" autocomplete="name" required>
+              <span class="field__error">Please add your name.</span>
+            </div>
+          </div>
+          <div class="form__row form__row--2">
+            <div class="field">
+              <label for="phone">Phone</label>
+              <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required>
+              <span class="field__error">Please add a phone number.</span>
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" autocomplete="email" required>
+              <span class="field__error">Please add a valid email address.</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="suburb">Suburb</label>
+            <input id="suburb" name="suburb" type="text" autocomplete="address-level2" required>
+            <span class="field__error">Please add your suburb.</span>
+          </div>
+          <fieldset class="checks">
+            <legend>Which coffees? <small>(choose any)</small></legend>
+            <div class="pills">{WHOLESALE_CHECKS}</div>
+          </fieldset>
+          <div class="field">
+            <label for="quantity">Rough weekly quantity <small>(optional)</small></label>
+            <input id="quantity" name="weekly_quantity" type="text">
+          </div>
+          <div class="field">
+            <label for="message">Message <small>(optional)</small></label>
+            <textarea id="message" name="message" rows="5"></textarea>
+          </div>
+          <div class="form__foot">
+            <button class="btn btn--lg" type="submit"><span>Send enquiry</span> {ARROW}</button>
+            <p class="form__status" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+
+        <div class="success" id="wholesale-success" tabindex="-1" hidden>
+          <span class="success__tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span>
+          <h2 class="h3">Thanks, your enquiry is on its way.</h2>
+          <p>We&rsquo;ll get back to you with wholesale prices.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section delivery" aria-labelledby="faq-title">
+    <div class="wrap delivery__grid">
+      {lines("Common questions", id_="faq-title", cls="h2 h2--xl")}
+      <dl class="spec" data-fade>
+        <div><dt>Is there a minimum order?</dt><dd>No, there is no minimum order.</dd></div>
+        <div><dt>How much does it cost?</dt><dd>Wholesale prices are on enquiry. Send us the form above and we&rsquo;ll reply with yours.</dd></div>
+        <div><dt>Do you deliver to my area?</dt><dd>If you&rsquo;re between Gympie and Brisbane, yes. That includes Noosa and the Sunshine Coast.</dd></div>
+        <div><dt>Which coffees can I order?</dt><dd>Sunrise Blend, Single Origin Brazilian, Single Origin Colombian and Decaf Colombian Tumbaga, all roasted in Noosa.</dd></div>
+      </dl>
+    </div>
+  </section>
+</main>
+"""
+PAGES["wholesale.html"] = (
+    "Wholesale Coffee Supplier Noosa &amp; Sunshine Coast | Noosa Coffee Co",
+    "Wholesale coffee for caf&eacute;s, restaurants and shops, roasted in Noosa by Noosa Coffee Co. No minimum order, delivered from Gympie to Brisbane. Ask for prices.",
+    WHOLESALE)
+
+
+# ---------- Shipping and returns ----------
+RETURN_CONTACT = (f'contact us first at {" or ".join(CONTACT_LINKS)}.' if CONTACT_LINKS
+                  else f'contact us first. <a class="link" href="./contact">Contact us {ARROW}</a>')
+SHIPPING = f"""
+<main id="main">
+  <section class="section section--first policy" aria-labelledby="page-title">
+    <div class="wrap delivery__grid">
+      {lines("Shipping and returns", tag="h1", cls="h2 h2--xl", id_="page-title", intro=True)}
+      <dl class="spec" data-intro data-fade>
+        <div><dt>Shipping</dt><dd>We ship Australia wide for a {FLAT} flat rate, free on orders over {FREE_FROM}. Orders are posted within 2 business days.</dd></div>
+        <div><dt>Change of mind</dt><dd>You can return unopened items within 14 days of delivery. You pay the return postage, and we issue your refund once we have received the order back.</dd></div>
+        <div><dt>Damaged or faulty items</dt><dd>Contact us and we will replace or refund the item at our cost.</dd></div>
+        <div><dt>Arranging a return</dt><dd>To arrange a return, {RETURN_CONTACT}</dd></div>
+      </dl>
+    </div>
+  </section>
+{CTA}
+</main>
+"""
+PAGES["shipping-returns.html"] = (
+    "Shipping &amp; Returns | Noosa Food &amp; Coffee Co",
+    f"Australia wide shipping for a {FLAT} flat rate, free on orders over {FREE_FROM}, posted within 2 business days. Change of mind returns within 14 days of delivery.",
+    SHIPPING)
+
 import datetime
 today = datetime.date.today().isoformat()
 (ROOT / "sitemap.xml").write_text(
@@ -762,7 +1076,24 @@ today = datetime.date.today().isoformat()
     + "</urlset>\n", encoding="utf-8")
 (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n", encoding="utf-8")
 
-for page, (title, desc, body) in PAGES.items():
-    html = head(title, desc, page) + header(page) + body + footer()
-    (ROOT / page).write_text(html, encoding="utf-8")
+# Google Merchant Center feed: one row per coffee size, tab separated
+FEED_COLUMNS = ["id", "title", "description", "link", "image_link", "price", "availability", "brand", "gtin", "condition", "google_product_category"]
+feed = [FEED_COLUMNS] + [[
+    c["option"]["sku"], c["name"], c["product"]["description"], SITE + clean(c["file"]), site_url(c["option"]["image"]),
+    f'{c["option"]["price"] / 100:.2f} AUD', "in_stock", c["product"]["brand"], c["option"]["gtin"], "new",
+    "Food, Beverages & Tobacco > Beverages > Coffee"] for c in COFFEE_PAGES]
+(ROOT / "merchant-feed.tsv").write_text("".join("\t".join(row) + "\n" for row in feed), encoding="utf-8")
+
+
+def write_page(page, html):
+    """Pages in a folder reach the shared files one level up."""
+    if "/" in page:
+        html = html.replace('="./', '="../')
+    out = ROOT / page
+    out.parent.mkdir(exist_ok=True)
+    out.write_text(html, encoding="utf-8")
     print("wrote", page)
+
+
+for page, (title, desc, body) in PAGES.items():
+    write_page(page, head(title, desc, page) + header(page) + body + footer())

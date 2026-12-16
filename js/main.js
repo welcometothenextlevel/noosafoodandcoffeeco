@@ -14,6 +14,10 @@
     });
   }
 
+  // Pages inside a folder (coffee/...) carry data-root="../" so shared paths still resolve
+  var BASE = doc.getAttribute("data-root") || "./";
+  function rel(path) { return BASE + String(path).replace(/^\.\//, ""); }
+
   /* ---------- Header: compact logo once scrolled, hide on the way down ---------- */
   var header = document.querySelector(".site-header");
   var lastY = window.scrollY;
@@ -89,7 +93,7 @@
   function enquiryHref(p, option) {
     var q = "?product=" + encodeURIComponent(p.id);
     if (option) q += "&size=" + encodeURIComponent(option);
-    return "./contact" + q;
+    return rel("contact") + q;
   }
   function clampQty(n) {
     n = parseInt(n, 10);
@@ -117,12 +121,20 @@
               '><span>' + esc(o.label) + "</span></label>";
           }).join("") + "</div></fieldset>"
       : '<p class="card__size" data-sku="' + esc(first.sku) + '">' + esc(first.label) + "</p>";
+    // Coffees have their own page per size: the photo and the name link to it
+    var img = '<img src="' + esc(rel(first.image)) + '" alt="' + esc(first.alt) + '" width="1400" height="1400" loading="lazy" decoding="async" data-card-img>';
+    var media = first.page
+      ? '<a class="card__media frame" data-veil data-card-link href="' + esc(rel(first.page)) + '">' + img + "</a>"
+      : '<div class="card__media frame" data-veil>' + img + "</div>";
+    var title = first.page
+      ? '<a class="card__link" data-card-link href="' + esc(rel(first.page)) + '">' + esc(p.name) + "</a>"
+      : esc(p.name);
     return (
       '<article class="card card--shop" id="' + esc(p.id) + '" data-product="' + esc(p.id) + '">' +
-        '<div class="card__media frame" data-veil><img src="' + esc(first.image) + '" alt="' + esc(first.alt) + '" width="1400" height="1400" loading="lazy" decoding="async" data-card-img></div>' +
+        media +
         '<div class="card__body" data-stagger>' +
           '<p class="card__brand">' + esc(p.brand) + "</p>" +
-          '<h3 class="card__title">' + esc(p.name) + "</h3>" +
+          '<h3 class="card__title">' + title + "</h3>" +
           '<p class="card__desc">' + esc(p.description) + "</p>" +
           choose +
           '<div class="card__buy">' +
@@ -152,7 +164,7 @@
     return single ? single.getAttribute("data-sku") : null;
   }
 
-  // Size change: swap the photo and the price
+  // Size change: swap the photo, the price and the product page link
   document.addEventListener("change", function (e) {
     var input = e.target;
     if (input.type !== "radio") return;
@@ -161,9 +173,10 @@
     var item = SKUS[input.value];
     if (!item) return;
     var img = card.querySelector("[data-card-img]");
-    if (img) { img.src = item.image; img.alt = item.alt || ""; }
+    if (img) { img.src = rel(item.image); img.alt = item.alt || ""; }
     var price = card.querySelector("[data-card-price]");
     if (price) price.textContent = money(item.price);
+    if (item.page) card.querySelectorAll("[data-card-link]").forEach(function (a) { a.setAttribute("href", rel(item.page)); });
   });
 
   // Quantity steppers (cards and cart lines)
@@ -251,7 +264,7 @@
     linesEl.innerHTML = cart.map(function (l) {
       var it = SKUS[l.id];
       return '<li class="cart-line" data-line="' + esc(l.id) + '">' +
-        '<img class="cart-line__img" src="' + esc(it.image) + '" alt="" width="1400" height="1400" loading="lazy" decoding="async">' +
+        '<img class="cart-line__img" src="' + esc(rel(it.image)) + '" alt="" width="1400" height="1400" loading="lazy" decoding="async">' +
         '<div class="cart-line__info">' +
           '<p class="cart-line__name">' + esc(it.name) + "</p>" +
           '<p class="cart-line__meta">' + esc(it.size) + " &middot; " + money(it.price) + "</p>" +
@@ -355,11 +368,11 @@
     if (e.key === "Escape" && drawer && drawer.classList.contains("is-open")) closeCart();
   });
 
-  // Add to cart from a card
+  // Add to cart from a card or a product page
   document.addEventListener("click", function (e) {
     var btn = e.target.closest("[data-add]");
     if (!btn) return;
-    var card = btn.closest(".card--shop");
+    var card = btn.closest("[data-product]");
     var sku = cardSku(card);
     if (!sku || !SKUS[sku]) return;
     var qtyInput = card.querySelector(".qty__input");
@@ -479,10 +492,27 @@
     fillSizes(chosen);
     productSel.addEventListener("change", function () { fillSizes(); });
 
-    var success = document.getElementById("form-success");
+    handleForm(form, document.getElementById("form-success"));
+  }
+
+  /* ---------- Wholesale form ---------- */
+  var wholesale = document.getElementById("wholesale-form");
+  if (wholesale) handleForm(wholesale, document.getElementById("wholesale-success"));
+
+  /* Shared by both forms: validate, send to Formspree, swap the form for the success message */
+  function formData(form) {
+    var data = new FormData(form), seen = {};
+    // Several ticked boxes with one name arrive as one readable line
+    form.querySelectorAll('input[type="checkbox"]:checked').forEach(function (c) {
+      if (!seen[c.name]) { seen[c.name] = 1; data.set(c.name, data.getAll(c.name).join(", ")); }
+    });
+    return data;
+  }
+  function handleForm(form, success) {
     var status = form.querySelector(".form__status");
     var submit = form.querySelector("button[type='submit']");
     var submitLabel = submit.querySelector("span");
+    var submitText = submitLabel.textContent;
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -499,14 +529,7 @@
         success.scrollIntoView({ behavior: "smooth", block: "center" });
       };
 
-      // Until the Formspree ID is added, the form runs in preview mode.
-      if (form.action.indexOf("REPLACE_ME") !== -1) {
-        console.warn("Formspree ID missing: enquiries are not being sent. Replace REPLACE_ME in _build/build.py.");
-        window.setTimeout(done, 500);
-        return;
-      }
-
-      fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } })
+      fetch(form.action, { method: "POST", body: formData(form), headers: { Accept: "application/json" } })
         .then(function (r) {
           if (!r.ok) throw new Error("Request failed");
           done();
@@ -514,7 +537,7 @@
         .catch(function () {
           status.textContent = "Sorry, that didn't go through. Please try again in a moment.";
           submit.disabled = false;
-          submitLabel.textContent = "Send enquiry";
+          submitLabel.textContent = submitText;
         });
     });
   }

@@ -9,6 +9,9 @@
   - The checkout Worker (../noosa-checkout-worker/src/index.js) keeps
     its own copy of the skus, prices and postage rule. If you change a
     price or the postage rule here, change it there too.
+  - "page" is the size's own product page and "gtin" its 13 digit barcode
+    number (a string, so the leading zero is kept). Both are used by
+    _build/build.py for the coffee pages, the schema and merchant-feed.tsv.
 */
 window.NFC_SHOP = {
   currency: "AUD",
@@ -29,9 +32,9 @@ window.NFC_PRODUCTS = [
     description: "Delivers a heavy body, thick crema and an intense milk chocolate, dried fruit and hazelnut note.",
     optionLabel: "Size",
     options: [
-      { label: "250g", sku: "sunrise-250", price: 1600, image: "./images/shop/sunrise-250g.webp", alt: "Noosa Coffee Co Sunrise Blend roasted coffee beans, 250g bag" },
-      { label: "500g", sku: "sunrise-500", price: 3000, image: "./images/shop/sunrise-500g.webp", alt: "Noosa Coffee Co Sunrise Blend roasted coffee beans, 500g bag" },
-      { label: "1kg", sku: "sunrise-1000", price: 5500, image: "./images/shop/sunrise-1kg.webp", alt: "Noosa Coffee Co Sunrise Blend roasted coffee beans, 1kg bag" }
+      { label: "250g", sku: "sunrise-250", gtin: "0767062003454", page: "coffee/sunrise-blend-250g", price: 1600, image: "./images/shop/sunrise-250g.webp", alt: "Noosa Coffee Co Sunrise Blend roasted coffee beans, 250g bag" },
+      { label: "500g", sku: "sunrise-500", gtin: "0767062391896", page: "coffee/sunrise-blend-500g", price: 3000, image: "./images/shop/sunrise-500g.webp", alt: "Noosa Coffee Co Sunrise Blend roasted coffee beans, 500g bag" },
+      { label: "1kg", sku: "sunrise-1000", gtin: "0767062003461", page: "coffee/sunrise-blend-1kg", price: 5500, image: "./images/shop/sunrise-1kg.webp", alt: "Noosa Coffee Co Sunrise Blend roasted coffee beans, 1kg bag" }
     ]
   },
   {
@@ -43,7 +46,7 @@ window.NFC_PRODUCTS = [
     description: "Offers crisp lemon and orange acidity together with smooth caramel notes, which linger in a nutty finish.",
     optionLabel: "Size",
     options: [
-      { label: "500g", sku: "brazilian-500", price: 2900, image: "./images/shop/brazilian-500g.webp", alt: "Noosa Coffee Co Single Origin Brazilian Arabica coffee beans, 500g bag" }
+      { label: "500g", sku: "brazilian-500", gtin: "0767062719386", page: "coffee/single-origin-brazilian-500g", price: 2900, image: "./images/shop/brazilian-500g.webp", alt: "Noosa Coffee Co Single Origin Brazilian Arabica coffee beans, 500g bag" }
     ]
   },
   {
@@ -55,7 +58,7 @@ window.NFC_PRODUCTS = [
     description: "Offers milk chocolate, brown sugar and citrus notes.",
     optionLabel: "Size",
     options: [
-      { label: "500g", sku: "colombian-500", price: 2900, image: "./images/shop/colombian-500g.webp", alt: "Noosa Coffee Co Single Origin Colombian Arabica coffee beans, 500g bag" }
+      { label: "500g", sku: "colombian-500", gtin: "0767062719379", page: "coffee/single-origin-colombian-500g", price: 2900, image: "./images/shop/colombian-500g.webp", alt: "Noosa Coffee Co Single Origin Colombian Arabica coffee beans, 500g bag" }
     ]
   },
   {
@@ -67,7 +70,7 @@ window.NFC_PRODUCTS = [
     description: "Offers milk chocolate, fruit and caramel notes.",
     optionLabel: "Size",
     options: [
-      { label: "500g", sku: "decaf-500", price: 3250, image: "./images/shop/decaf-500g.webp", alt: "Noosa Coffee Co Colombia Tumbaga Decaf roasted coffee beans, 500g bag" }
+      { label: "500g", sku: "decaf-500", gtin: "0767062418883", page: "coffee/decaf-colombian-tumbaga-500g", price: 3250, image: "./images/shop/decaf-500g.webp", alt: "Noosa Coffee Co Colombia Tumbaga Decaf roasted coffee beans, 500g bag" }
     ]
   },
   {
@@ -119,7 +122,7 @@ window.NFC_SKUS = (function () {
   window.NFC_PRODUCTS.forEach(function (p) {
     p.options.forEach(function (o) {
       if (!o.sku) return;
-      out[o.sku] = { sku: o.sku, product: p.id, name: p.name, size: o.label, price: o.price, image: o.image, alt: o.alt, category: p.category };
+      out[o.sku] = { sku: o.sku, product: p.id, name: p.name, size: o.label, price: o.price, image: o.image, alt: o.alt, category: p.category, page: o.page };
     });
   });
   return out;
