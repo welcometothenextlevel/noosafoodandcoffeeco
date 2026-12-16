@@ -62,10 +62,10 @@ POSTAGE_LINE = f"Free postage on orders of {FREE_FROM} and over. {FLAT} flat rat
 
 
 # ---------- Public contact details (footer of every page, shipping and returns) ----------
-# TODO: fill in once Nicky confirms which ones to publish, then rebuild. While a value is
-# empty it is left out of the site and the returns text links to the contact page instead.
-CONTACT_EMAIL = ""
-CONTACT_PHONE = ""  # as it should read, e.g. "0400 000 000"
+# A value left empty is left out of the site; with both empty, the returns text links to the
+# contact page instead.
+CONTACT_EMAIL = "info@noosatropicalfarm.com.au"
+CONTACT_PHONE = "+61 458 800 501"  # as it should read, e.g. "0400 000 000"
 
 
 def tel(phone):

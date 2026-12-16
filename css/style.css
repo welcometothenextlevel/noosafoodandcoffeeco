@@ -1063,3 +1063,10 @@ a.card__media:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px
 
 /* Room for descenders (p, y) under the line masks of the new headings */
 .h1--wholesale .ln, .policy .ln, #enquiry .ln { padding-bottom: .2em; margin-bottom: -.2em; }
+
+/* Tablet: the email needs a wide column, so the labels sit under the contact details */
+@media (min-width: 760px) and (max-width: 1099px) {
+  .footer__grid { grid-template-columns: 1fr 1.4fr 1fr; grid-template-rows: auto 1fr; }
+  .footer__brand, .footer__col:nth-child(3) { grid-row: 1 / span 2; }
+  .footer__col:nth-child(4) { grid-column: 2; grid-row: 2; }
+}
