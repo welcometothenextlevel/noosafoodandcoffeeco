@@ -57,7 +57,7 @@ def aud(cents):
 
 FREE_FROM = aud(SHOP_CFG["freeShippingThreshold"]).replace(".00", "")
 FLAT = aud(SHOP_CFG["flatShipping"]).replace(".00", "")
-PRODUCT_POSTAGE = f"{FLAT} flat rate Australia wide, free on orders over {FREE_FROM}. Posted within 2 business days."
+PRODUCT_POSTAGE = f"{FLAT} flat rate Australia wide, free on orders of {FREE_FROM} or more. Posted within 2 business days."
 POSTAGE_LINE = f"Free postage on orders of {FREE_FROM} and over. {FLAT} flat rate otherwise."
 
 
@@ -1053,7 +1053,7 @@ SHIPPING = f"""
     <div class="wrap delivery__grid">
       {lines("Shipping and returns", tag="h1", cls="h2 h2--xl", id_="page-title", intro=True)}
       <dl class="spec" data-intro data-fade>
-        <div><dt>Shipping</dt><dd>We ship Australia wide for a {FLAT} flat rate, free on orders over {FREE_FROM}. Orders are posted within 2 business days.</dd></div>
+        <div><dt>Shipping</dt><dd>We ship Australia wide for a {FLAT} flat rate, free on orders of {FREE_FROM} or more. Orders are posted within 2 business days.</dd></div>
         <div><dt>Change of mind</dt><dd>You can return unopened items within 14 days of delivery. You pay the return postage, and we issue your refund once we have received the order back.</dd></div>
         <div><dt>Damaged or faulty items</dt><dd>Contact us and we will replace or refund the item at our cost.</dd></div>
         <div><dt>Arranging a return</dt><dd>To arrange a return, {RETURN_CONTACT}</dd></div>
@@ -1065,7 +1065,7 @@ SHIPPING = f"""
 """
 PAGES["shipping-returns.html"] = (
     "Shipping &amp; Returns | Noosa Food &amp; Coffee Co",
-    f"Australia wide shipping for a {FLAT} flat rate, free on orders over {FREE_FROM}, posted within 2 business days. Change of mind returns within 14 days of delivery.",
+    f"Australia wide shipping for a {FLAT} flat rate, free on orders of {FREE_FROM} or more, posted within 2 business days. Change of mind returns within 14 days of delivery.",
     SHIPPING)
 
 import datetime
