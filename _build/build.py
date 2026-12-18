@@ -30,6 +30,7 @@ SITE = "https://noosafoodandcoffeeco.com.au/"
 ARROW = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'
 CUR = ' aria-current="page"'
 import hashlib
+import re
 import json
 
 
@@ -194,6 +195,10 @@ def head(title, desc, page):
     if page == "index.html":
         # Google Search Console / Merchant Center verification: never change or remove
         extra += '\n<meta name="google-site-verification" content="N9tycN_c2euW-PCGkNoZECRB9rWfV9nbO_lZdJbVRqs" />'
+    if page == "honey.html":
+        # The honey films' few rules live in css/film.css and are inlined here, honey page only
+        film_css = re.sub(r"/\*.*?\*/\s*", "", (ROOT / "css/film.css").read_text(), flags=re.S).strip()
+        extra += f"\n<style>{film_css}</style>"
     og_type, og_img, og_w, og_h, og_alt = (
         "website", SITE + "images/og-image.jpg", 1200, 630, "Noosa Food &amp; Coffee Co logo beside Noosa Coffee Co coffee bags")
     if page in BY_FILE:
@@ -487,6 +492,39 @@ COFFEE_LIST = "".join(
     f'<li class="coffees__item"><h3 class="coffees__name">{n}</h3><p class="coffees__notes">{t}</p></li>' for n, t in COFFEES
 )
 
+# Nicky's two honey films (made in Dream render, Dec 2026): an upright jar clip and a wide
+# bee-to-jar film. The wide one is trimmed before its baked-in title card; both are cross-faded
+# end to start so they loop without a jump. Originals are in images/src/ (gitignored).
+# No sound; js/film.js plays each one only while it is on screen and leaves the poster still
+# for reduced motion or Save-Data.
+PLAY_ICON = '<svg class="film__play" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9.5-5.5z" fill="currentColor"/></svg>'
+PAUSE_ICON = '<svg class="film__pause" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5h3v11H3zM8 1.5h3v11H8z" fill="currentColor"/></svg>'
+
+
+def film(cls, poster, w, h, label, sources):
+    srcs = ""
+    for f, m in sources:
+        media = f' media="{m}"' if m else ""
+        srcs += f'\n              <source src="./video/{f}" type="video/{f.rsplit(".", 1)[1]}"{media}>'
+    return f"""<figure class="film film--{cls}" data-film>
+          <div class="frame film__frame" data-veil>
+            <video class="film__video" muted loop playsinline preload="none" poster="./images/{poster}" width="{w}" height="{h}" aria-label="{label}">{srcs}
+            </video>
+          </div>
+          <button class="film__toggle" type="button" aria-label="Play the video" hidden>{PLAY_ICON}{PAUSE_ICON}</button>
+        </figure>"""
+
+
+HONEY_FILMS = f"""<section class="section films-section" aria-label="Noosa Tropical Farm honey on film">
+    <div class="wrap films">
+        {film("tall", "honey-jar.webp", 720, 1280, "A bee landing on a 500g jar of Noosa Tropical Farm raw honey on a wooden table",
+              [("honey-jar.webm", None), ("honey-jar.mp4", None)])}
+        {film("wide", "honey-film.webp", 1280, 720, "A bee on hibiscus and frangipani flowers, then a 500g jar of Noosa Tropical Farm raw honey beside a bowl of honey",
+              [("honey-film-960.mp4", "(max-width: 700px)"), ("honey-film.webm", None), ("honey-film.mp4", None)])}
+    </div>
+    <script src="./js/film.js?v={ver('js/film.js')}" defer></script>
+  </section>"""
+
 INDEX = f"""
 <main id="main">
   <section class="hero hero--home on-dark" aria-labelledby="hero-title">
@@ -619,6 +657,8 @@ HONEY = f"""
       {BULK_LINE}
     </div>
   </section>
+
+  {HONEY_FILMS}
 {CTA}
 </main>
 """

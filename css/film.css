@@ -1,0 +1,26 @@
+/* Honey films on the honey page. Inlined into honey.html's head by _build/build.py,
+   kept out of style.css so the other pages stay byte-for-byte unchanged. */
+.films-section { padding-top: 0; }
+.films { display: grid; gap: clamp(16px, 2vw, 28px); }
+.film { position: relative; margin: 0; }
+.film__frame { background: #2a2a2a; }
+.film--tall .film__frame { aspect-ratio: 3 / 4; }
+.film--wide .film__frame { aspect-ratio: 4 / 3; }
+.film__video { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Side by side: 9:16 next to 16:9 at the same height means columns of 0.3164 : 1 */
+@media (min-width: 760px) {
+  .films { grid-template-columns: minmax(0, .3164fr) minmax(0, 1fr); align-items: start; }
+  .film--tall .film__frame { aspect-ratio: 9 / 16; }
+  .film--wide .film__frame { aspect-ratio: 16 / 9; }
+}
+.film__toggle {
+  position: absolute; z-index: 3; right: 12px; bottom: 12px; width: 44px; height: 44px;
+  display: grid; place-items: center; border-radius: 50%; cursor: pointer;
+  color: #fff; background: rgba(21, 21, 21, .55); border: 1px solid rgba(255, 255, 255, .45);
+}
+.film__toggle[hidden] { display: none; }
+.film__toggle svg { width: 14px; height: 14px; }
+.film__toggle .film__pause, .film__toggle.is-playing .film__play { display: none; }
+.film__toggle.is-playing .film__pause { display: block; }
+.film__toggle:hover { background: rgba(21, 21, 21, .8); }
+.film__toggle:focus-visible { outline: 2px solid var(--honey); outline-offset: 3px; }
