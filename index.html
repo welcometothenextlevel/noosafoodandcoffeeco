@@ -4,21 +4,6 @@
 <meta charset="utf-8">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://noosafoodandcoffeeco.com.au/#org", "name": "Noosa Food & Coffee Co", "url": "https://noosafoodandcoffeeco.com.au/", "logo": "https://noosafoodandcoffeeco.com.au/images/og-image.jpg", "description": "Coffee roasted in Noosa by Noosa Coffee Co, and pure raw honey and honeycomb from Noosa Tropical Farm.", "address": {"@type": "PostalAddress", "addressLocality": "Noosa Heads", "addressRegion": "QLD", "addressCountry": "AU"}, "areaServed": "AU", "brand": [{"@type": "Brand", "name": "Noosa Coffee Co"}, {"@type": "Brand", "name": "Noosa Tropical Farm"}]}, {"@type": "WebSite", "@id": "https://noosafoodandcoffeeco.com.au/#site", "name": "Noosa Food & Coffee Co", "url": "https://noosafoodandcoffeeco.com.au/", "publisher": {"@id": "https://noosafoodandcoffeeco.com.au/#org"}}]}</script>
 <meta name="google-site-verification" content="N9tycN_c2euW-PCGkNoZECRB9rWfV9nbO_lZdJbVRqs" />
-<style>.film { position: relative; margin-top: clamp(104px, 12vw, 184px); }
-.film__frame { aspect-ratio: 16 / 9; background: #2a2a2a; }
-.film__video { display: block; width: 100%; height: 100%; object-fit: cover; }
-@media (max-width: 700px) { .film__frame { aspect-ratio: 4 / 3; } }
-.film__toggle {
-  position: absolute; z-index: 3; right: 14px; bottom: 14px; width: 44px; height: 44px;
-  display: grid; place-items: center; border-radius: 50%; cursor: pointer;
-  color: var(--paper); background: rgba(21, 21, 21, .55); border: 1px solid rgba(255, 255, 255, .45);
-}
-.film__toggle[hidden] { display: none; }
-.film__toggle svg { width: 14px; height: 14px; }
-.film__toggle .film__pause, .film__toggle.is-playing .film__play { display: none; }
-.film__toggle.is-playing .film__pause { display: block; }
-.film__toggle:hover { background: rgba(21, 21, 21, .8); }
-.film__toggle:focus-visible { outline: 2px solid var(--honey); outline-offset: 3px; }</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Noosa Roasted Coffee &amp; Raw Honey | Noosa Food &amp; Coffee Co</title>
 <meta name="description" content="Sunrise Blend and single origin coffees roasted in Noosa, and pure raw honey and honeycomb sourced from Noosa, Queensland.">
@@ -185,19 +170,6 @@
         <div class="frame frame--honey" data-veil><img src="./images/honey.webp" alt="Noosa Tropical Farm raw honey in two 500g jars and a tub with yellow lids, on grey stone" width="683" height="1024" loading="lazy" decoding="async"></div>
         <div class="inset" data-parallax="-.18"><div class="frame" data-veil><img src="./images/honeycomb.webp" alt="Golden honeycomb on a wooden board" width="683" height="670" loading="lazy" decoding="async"></div></div>
       </div>
-    </div>
-    <div class="wrap">
-      <figure class="film" data-film>
-        <div class="frame film__frame" data-veil>
-          <video class="film__video" muted loop playsinline preload="none" poster="./images/honey-film.webp" width="1280" height="720" aria-label="A bee on hibiscus and frangipani flowers, then a 500g jar of Noosa Tropical Farm raw honey beside a bowl of honey">
-            <source src="./video/honey-film-960.mp4" type="video/mp4" media="(max-width: 700px)">
-            <source src="./video/honey-film.webm" type="video/webm">
-            <source src="./video/honey-film.mp4" type="video/mp4">
-          </video>
-        </div>
-        <button class="film__toggle" type="button" aria-label="Play the video" hidden><svg class="film__play" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9.5-5.5z" fill="currentColor"/></svg><svg class="film__pause" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5h3v11H3zM8 1.5h3v11H8z" fill="currentColor"/></svg></button>
-      </figure>
-      <script src="./js/film.js?v=fb23afcd" defer></script>
     </div>
   </section>
 
