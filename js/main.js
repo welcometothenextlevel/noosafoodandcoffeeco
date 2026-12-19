@@ -212,16 +212,33 @@
       quantity: qty
     };
   }
-  // Send an event; cb (optional) runs once it is sent, or after 1.2s at the latest
-  // (blocked analytics must never hold up the checkout).
-  function track(name, params, cb) {
+  // GA4 holds events for about 5 seconds and sends them in one batch, so an event fired
+  // just before leaving the page is lost. gtag sends its batch at once on "pagehide":
+  // flush() raises that event on purpose (nothing else on the site listens for it).
+  function flush() {
+    var ev;
+    try { ev = new PageTransitionEvent("pagehide", { persisted: false }); }
+    catch (e) { ev = document.createEvent("Event"); ev.initEvent("pagehide", false, false); }
+    try { window.dispatchEvent(ev); } catch (e) {}
+  }
+  // Send an event. opts.flush: send it now rather than in GA's next batch.
+  // opts.then: runs once it is sent, or after 1.5s at the latest (blocked analytics must
+  // never hold up the checkout).
+  function track(name, params, opts) {
+    opts = opts || {};
     var done = false;
-    var go = function () { if (!done) { done = true; if (cb) cb(); } };
+    var go = function () { if (!done) { done = true; if (opts.then) opts.then(); } };
     if (typeof window.gtag === "function") {
-      if (cb) { params.event_callback = go; params.event_timeout = 1200; }
+      if (opts.flush || opts.then) {
+        params.event_timeout = 1500;
+        params.event_callback = function () {
+          if (opts.flush) flush();
+          window.setTimeout(go, 120); // the batch request is under way before we leave
+        };
+      }
       try { window.gtag("event", name, params); } catch (e) {}
     }
-    if (cb) window.setTimeout(go, 1200);
+    if (opts.then) window.setTimeout(go, 1500);
   }
 
   /* ---------- Cart (localStorage: [{ id, qty }], prices always from products.js) ---------- */
@@ -467,8 +484,9 @@
                 total: amount(sub + postage(sub)), currency: "AUD", created: Date.now()
               }));
             } catch (e) {}
-            track("begin_checkout", { currency: "AUD", value: amount(sub), items: items }, function () {
-              window.location.href = data.url;
+            track("begin_checkout", { currency: "AUD", value: amount(sub), items: items }, {
+              flush: true,
+              then: function () { window.location.href = data.url; }
             });
           } else { reset(); checkoutFallback(); }
         })
@@ -500,7 +518,7 @@
           value: order.value,
           shipping: order.shipping,
           items: order.items
-        });
+        }, { flush: true }); // sent at once, in case the customer leaves within seconds
         sent.push(id);
         try { window.localStorage.setItem(SENT_KEY, JSON.stringify(sent.slice(-20))); } catch (e) {}
       }
