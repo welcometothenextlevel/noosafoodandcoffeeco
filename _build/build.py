@@ -4,7 +4,7 @@
 Shared head, header, call to action and footer live here once, so every
 page stays consistent. Run from anywhere:  python3 _build/build.py
 Output goes to the repo root (index.html, coffee.html, honey.html, shop.html,
-wholesale.html, shipping-returns.html, thank-you.html, contact.html, 404.html, one page per
+wholesale.html, shipping-returns.html, thank-you/index.html, contact.html, 404.html, one page per
 coffee size in coffee/, plus sitemap.xml and merchant-feed.tsv). Prices, barcodes and product
 page names come from js/products.js (read with node).
 All links and asset paths are relative so the site works on GitHub Pages. Templates always
@@ -94,8 +94,13 @@ def site_url(path):
 
 
 def clean(page):
-    """Public URL path for a page file: index.html -> "", coffee.html -> "coffee"."""
-    return "" if page == "index.html" else page[:-5]
+    """Public URL path for a page file: index.html -> "", coffee.html -> "coffee",
+    thank-you/index.html -> "thank-you/"."""
+    if page == "index.html":
+        return ""
+    if page.endswith("/index.html"):
+        return page[:-10]
+    return page[:-5]
 
 
 NAV = [("index.html", "Home"), ("coffee.html", "Coffee"), ("honey.html", "Honey"), ("shop.html", "Shop"), ("wholesale.html", "Wholesale"), ("contact.html", "Contact")]
@@ -183,9 +188,21 @@ def schema(page):
     return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False) + "</script>"
 
 
+# Google Analytics 4 (Google tag), on every page, once. Ecommerce events are sent from
+# js/main.js (view_item, add_to_cart, view_cart, begin_checkout, purchase).
+GA4_ID = "G-VJPW5GGNKB"
+GA4_TAG = f"""<script async src="https://www.googletagmanager.com/gtag/js?id={GA4_ID}"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){{dataLayer.push(arguments);}}
+  gtag('js', new Date());
+  gtag('config', '{GA4_ID}');
+</script>"""
+
+
 def head(title, desc, page):
     url = SITE + clean(page)
-    missing = page in ("404.html", "thank-you.html")
+    missing = page in ("404.html", "thank-you/index.html")
     if page == "404.html":
         extra = '<base href="/">\n<meta name="robots" content="noindex">'
     elif missing:
@@ -209,6 +226,7 @@ def head(title, desc, page):
 <html lang="en-AU"{root}>
 <head>
 <meta charset="utf-8">
+{GA4_TAG}
 {extra}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{title}</title>
@@ -878,10 +896,10 @@ THANKS = f"""
 <main id="main">
   <section class="contact thanks" aria-labelledby="page-title">
     <div class="wrap">
-      <div class="success is-shown thanks__box" data-clear-cart>
+      <div class="success is-shown thanks__box" data-clear-cart data-purchase>
         <span class="success__tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span>
-        <h1 class="h2" id="page-title">Thank you, your order is confirmed.</h1>
-        <p>You&rsquo;ll receive a receipt by email, and we&rsquo;ll be in touch when it&rsquo;s on its way.</p>
+        <h1 class="h2" id="page-title">Thank you for your order.</h1>
+        <p>You&rsquo;ll receive an email confirmation from Stripe with your receipt, and we&rsquo;ll be in touch when your order is on its way.</p>
         <p><a class="btn btn--light" href="./shop"><span>Back to the shop</span> {ARROW}</a></p>
       </div>
     </div>
@@ -902,9 +920,10 @@ PAGES = {
     "shop.html": ("Shop Coffee &amp; Honey Online | Noosa Food &amp; Coffee Co",
                   "Buy Noosa Coffee Co roasted coffee and Noosa Tropical Farm raw honey and honeycomb online. Delivered Australia wide, free postage on orders of $55 and over.",
                   SHOP),
-    "thank-you.html": ("Thank you for your order | Noosa Food &amp; Coffee Co",
-                       "Your order is confirmed.",
-                       THANKS),
+    # Stripe's success_url: /thank-you/?session_id={CHECKOUT_SESSION_ID}. Not in the nav or sitemap.
+    "thank-you/index.html": ("Thank you for your order | Noosa Food &amp; Coffee Co",
+                             "Thank you for your order.",
+                             THANKS),
     "contact.html": ("Contact &amp; Enquiries | Noosa Food &amp; Coffee Co",
                      "Questions, orders or bulk and café enquiries for roasted coffee, raw honey and honeycomb. Noosa Heads, Queensland, Australia.",
                      CONTACT),

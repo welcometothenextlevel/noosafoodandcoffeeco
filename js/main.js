@@ -193,6 +193,37 @@
     if (e.target.classList && e.target.classList.contains("qty__input")) e.target.value = clampQty(e.target.value);
   });
 
+  /* ---------- Google Analytics 4 ecommerce (gtag is set up in every page's <head>) ----------
+     item_id is the sku, the same id as in merchant-feed.tsv / Merchant Center. value is the
+     items total (price × quantity), postage goes in "shipping", as GA4 recommends. */
+  var PENDING_KEY = "ndl_pending_order";   // the cart as it was sent to Stripe
+  var SENT_KEY = "ndl_purchases_sent";     // transaction ids already reported
+  var CATEGORY = { "roasted-coffee": "Coffee", honey: "Honey" };
+  function amount(cents) { return Math.round(cents) / 100; } // a number for GA4, not the "$30.00" text
+  function gaItem(sku, qty) {
+    var s = SKUS[sku];
+    return {
+      item_id: s.sku,
+      item_name: s.name + " " + s.size,
+      item_brand: s.brand,
+      item_category: CATEGORY[s.category] || s.category,
+      item_variant: s.size,
+      price: amount(s.price),
+      quantity: qty
+    };
+  }
+  // Send an event; cb (optional) runs once it is sent, or after 1.2s at the latest
+  // (blocked analytics must never hold up the checkout).
+  function track(name, params, cb) {
+    var done = false;
+    var go = function () { if (!done) { done = true; if (cb) cb(); } };
+    if (typeof window.gtag === "function") {
+      if (cb) { params.event_callback = go; params.event_timeout = 1200; }
+      try { window.gtag("event", name, params); } catch (e) {}
+    }
+    if (cb) window.setTimeout(go, 1200);
+  }
+
   /* ---------- Cart (localStorage: [{ id, qty }], prices always from products.js) ---------- */
   var CART_KEY = "nfcc_cart_v1";
   var cart = [];
@@ -332,6 +363,11 @@
     lastFocus = document.activeElement;
     drawer.inert = false;
     drawer.classList.add("is-open");
+    track("view_cart", {
+      currency: "AUD",
+      value: amount(subtotal()),
+      items: cart.map(function (l) { return gaItem(l.id, l.qty); })
+    });
     if (cartBtn) cartBtn.setAttribute("aria-expanded", "true");
     lockScroll(true);
     window.setTimeout(function () { drawer.querySelector(".cart__close").focus({ preventScroll: true }); }, 30);
@@ -378,6 +414,7 @@
     var qtyInput = card.querySelector(".qty__input");
     var qty = clampQty(qtyInput ? qtyInput.value : 1);
     addToCart(sku, qty);
+    track("add_to_cart", { currency: "AUD", value: amount(SKUS[sku].price * qty), items: [gaItem(sku, qty)] });
     if (qtyInput) qtyInput.value = 1;
     if (addedEl) {
       addedEl.textContent = "Added to cart: " + SKUS[sku].name + " " + SKUS[sku].size + (qty > 1 ? " × " + qty : "");
@@ -421,7 +458,18 @@
         .then(function (data) {
           window.clearTimeout(timer);
           if (data && typeof data.url === "string" && /^https:\/\/checkout\.stripe\.com\//.test(data.url)) {
-            window.location.href = data.url;
+            var items = cart.map(function (l) { return gaItem(l.id, l.qty); });
+            var sub = subtotal();
+            // Kept for the thank-you page, which reports the purchase
+            try {
+              window.localStorage.setItem(PENDING_KEY, JSON.stringify({
+                items: items, value: amount(sub), shipping: amount(postage(sub)),
+                total: amount(sub + postage(sub)), currency: "AUD", created: Date.now()
+              }));
+            } catch (e) {}
+            track("begin_checkout", { currency: "AUD", value: amount(sub), items: items }, function () {
+              window.location.href = data.url;
+            });
           } else { reset(); checkoutFallback(); }
         })
         .catch(function () { window.clearTimeout(timer); reset(); checkoutFallback(); });
@@ -431,12 +479,48 @@
   // Thank-you page: the order went through, empty the cart
   if (document.querySelector("[data-clear-cart]")) { cart = []; saveCart(); }
 
+  // Thank-you page: report the purchase once, from the order saved before Stripe.
+  // No saved order (a direct visit, another device): the page shows, nothing is sent.
+  if (document.querySelector("[data-purchase]")) {
+    (function () {
+      var order = null, sent = [];
+      try { order = JSON.parse(window.localStorage.getItem(PENDING_KEY) || "null"); } catch (e) {}
+      try { sent = JSON.parse(window.localStorage.getItem(SENT_KEY) || "[]"); } catch (e) {}
+      if (!Array.isArray(sent)) sent = [];
+      if (!order || !Array.isArray(order.items) || !order.items.length) return;
+      var sid = new URLSearchParams(window.location.search).get("session_id") || "";
+      var id = /^cs_(live|test)_[A-Za-z0-9]+$/.test(sid) ? sid
+        : "NFC-" + Date.now().toString(36).toUpperCase() + "-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+      // Orders saved more than two days ago are stale (checkout abandoned), skip them
+      var fresh = typeof order.created === "number" && Date.now() - order.created < 2 * 864e5;
+      if (fresh && sent.indexOf(id) === -1) {
+        track("purchase", {
+          transaction_id: id,
+          currency: "AUD",
+          value: order.value,
+          shipping: order.shipping,
+          items: order.items
+        });
+        sent.push(id);
+        try { window.localStorage.setItem(SENT_KEY, JSON.stringify(sent.slice(-20))); } catch (e) {}
+      }
+      try { window.localStorage.removeItem(PENDING_KEY); } catch (e) {}
+    })();
+  }
+
   // Keep tabs in step
   window.addEventListener("storage", function (e) { if (e.key === CART_KEY) { loadCart(); renderCart(); } });
   window.addEventListener("pageshow", function (e) { if (e.persisted) { loadCart(); renderCart(); } });
 
   loadCart();
   renderCart();
+
+  // Product page: view_item
+  var productBuy = document.querySelector(".product__buy[data-sku]");
+  if (productBuy && SKUS[productBuy.getAttribute("data-sku")]) {
+    var viewed = productBuy.getAttribute("data-sku");
+    track("view_item", { currency: "AUD", value: amount(SKUS[viewed].price), items: [gaItem(viewed, 1)] });
+  }
   window.__nfcCart = { open: openCart, close: closeCart, add: addToCart, items: function () { return cart.slice(); } };
 
   /* ---------- Contact form ---------- */

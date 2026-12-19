@@ -122,7 +122,7 @@ window.NFC_SKUS = (function () {
   window.NFC_PRODUCTS.forEach(function (p) {
     p.options.forEach(function (o) {
       if (!o.sku) return;
-      out[o.sku] = { sku: o.sku, product: p.id, name: p.name, size: o.label, price: o.price, image: o.image, alt: o.alt, category: p.category, page: o.page };
+      out[o.sku] = { sku: o.sku, product: p.id, name: p.name, brand: p.brand, size: o.label, price: o.price, image: o.image, alt: o.alt, category: p.category, page: o.page };
     });
   });
   return out;
