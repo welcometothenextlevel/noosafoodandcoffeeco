@@ -591,6 +591,73 @@ INDEX = f"""
 </main>
 """
 
+
+# ---------- Coffee videos ----------
+# Nicky's four AI-made voiceover videos (Dec 2026), one per coffee. They have sound, so they
+# never autoplay: js/video.js shows a play button that starts them with sound, and playing
+# one pauses the others. Captions (video/*.vtt) were written from the voiceover.
+# Originals are in images/src/ (gitignored). product id -> (file stem, seconds, 500g page)
+COFFEE_VIDEOS = {
+    "sunrise-blend": ("sunrise", 15, "coffee/sunrise-blend-500g"),
+    "single-origin-brazilian": ("brazilian", 20, "coffee/single-origin-brazilian-500g"),
+    "single-origin-colombian": ("colombian", 15, "coffee/single-origin-colombian-500g"),
+    "decaf-colombian-tumbaga": ("decaf", 20, "coffee/decaf-colombian-tumbaga-500g"),
+}
+BIG_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>'
+VIDEO_JS = f'<script src="./js/video.js?v={ver("js/video.js")}" defer></script>'
+
+
+def coffee_video(pid, name):
+    stem, secs, _ = COFFEE_VIDEOS[pid]
+    return f"""<div class="cvideo" data-video>
+          <video class="cvideo__video" controls preload="none" playsinline poster="./images/coffee-video-{stem}.webp" width="576" height="1024" aria-label="{name} video, {secs} seconds, with voiceover">
+            <source src="./video/coffee-{stem}.mp4" type="video/mp4">
+            <track kind="captions" src="./video/coffee-{stem}.vtt" srclang="en" label="English">
+          </video>
+          <button class="cvideo__play" type="button" aria-label="Play the {name} video, with sound" hidden>{BIG_PLAY}<span>Play</span><span class="cvideo__len">0:{secs:02d}</span></button>
+        </div>"""
+
+
+def coffee_watch(prod):
+    """Product page block under the buy section."""
+    secs = COFFEE_VIDEOS[prod["id"]][1]
+    return f"""
+  <section class="coffee-watch" aria-labelledby="watch-title">
+    <div class="wrap coffee-watch__grid">
+      <div class="coffee-watch__text">
+        <h2 class="h2" id="watch-title" data-fade>{prod["name"]} in {secs} seconds</h2>
+        <p data-fade>A short video with sound. Captions are in the player.</p>
+      </div>
+      {coffee_video(prod["id"], prod["name"])}
+    </div>
+    {VIDEO_JS}
+  </section>"""
+
+
+def coffee_videos_section():
+    items = ""
+    for prod in CAT["products"]:
+        if prod["id"] not in COFFEE_VIDEOS:
+            continue
+        stem, secs, page = COFFEE_VIDEOS[prod["id"]]
+        items += f"""
+      <li class="cvideos__item">
+        {coffee_video(prod["id"], prod["name"])}
+        <p class="cvideos__name"><a class="link" href="./{page}">{prod["name"]} {ARROW}</a><span>{secs} sec</span></p>
+      </li>"""
+    return f"""<section class="section coffee-videos" aria-labelledby="videos-title">
+    <div class="wrap">
+      <div class="section-head">
+        {lines("Watch our coffees", id_="videos-title", cls="h2 h2--xl")}
+        <p class="lede" data-fade>Short videos with sound and captions, one for each coffee.</p>
+      </div>
+      <ul class="cvideos">{items}
+      </ul>
+    </div>
+    {VIDEO_JS}
+  </section>"""
+
+
 COFFEE = f"""
 <main id="main">
   <section class="section section--first" id="roasted" aria-labelledby="page-title">
@@ -606,7 +673,7 @@ COFFEE = f"""
     </div>
   </section>
 
-
+  {coffee_videos_section()}
 {CTA}
 </main>
 """
@@ -901,6 +968,7 @@ def product_page(c):
       </div>
     </div>
   </section>
+{coffee_watch(prod) if prod["id"] in COFFEE_VIDEOS else ""}
 {CTA}
 </main>
 """

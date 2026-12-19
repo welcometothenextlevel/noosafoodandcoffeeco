@@ -47,7 +47,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..600&amp;family=Fraunces:opsz,wght,SOFT@9..144,300..500,0..100&amp;display=swap">
-<link rel="stylesheet" href="../css/style.css?v=eec74e23">
+<link rel="stylesheet" href="../css/style.css?v=d0976048">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -137,6 +137,23 @@
         <p class="product__links"><a class="link" href="../coffee">All our coffee <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a><a class="link" href="../shop">Back to the shop <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a></p>
       </div>
     </div>
+  </section>
+
+  <section class="coffee-watch" aria-labelledby="watch-title">
+    <div class="wrap coffee-watch__grid">
+      <div class="coffee-watch__text">
+        <h2 class="h2" id="watch-title" data-fade>Sunrise Blend in 15 seconds</h2>
+        <p data-fade>A short video with sound. Captions are in the player.</p>
+      </div>
+      <div class="cvideo" data-video>
+          <video class="cvideo__video" controls preload="none" playsinline poster="../images/coffee-video-sunrise.webp" width="576" height="1024" aria-label="Sunrise Blend video, 15 seconds, with voiceover">
+            <source src="../video/coffee-sunrise.mp4" type="video/mp4">
+            <track kind="captions" src="../video/coffee-sunrise.vtt" srclang="en" label="English">
+          </video>
+          <button class="cvideo__play" type="button" aria-label="Play the Sunrise Blend video, with sound" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg><span>Play</span><span class="cvideo__len">0:15</span></button>
+        </div>
+    </div>
+    <script src="../js/video.js?v=38005685" defer></script>
   </section>
 
 <section class="cta section" aria-labelledby="cta-title">
