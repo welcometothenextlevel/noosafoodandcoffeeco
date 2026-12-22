@@ -420,6 +420,7 @@ def footer():
         <ul>
           <li><a class="footer__label" href="./coffee"><img src="./images/noosa-coffee-co.svg" alt="" width="350" height="350" loading="lazy">Noosa Coffee Co</a></li>
           <li><a class="footer__label" href="./honey"><img src="./images/noosa-tropical-farm-honey.svg" alt="" width="350" height="350" loading="lazy">Noosa Tropical Farm</a></li>
+          <li><a class="footer__label" href="./#peanut-butter"><img src="./images/noosa-nut-co.svg" alt="" width="350" height="350" loading="lazy">Noosa Nut Co</a></li>
         </ul>
       </div>
     </div>
@@ -543,6 +544,40 @@ HONEY_FILMS = f"""<section class="section films-section" aria-label="Noosa Tropi
     <script src="./js/film.js?v={ver('js/film.js')}" defer></script>
   </section>"""
 
+BIG_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>'
+VIDEO_JS = f'<script src="./js/video.js?v={ver("js/video.js")}" defer></script>'
+
+
+def voice_video(src, poster, name, secs):
+    """A voiceover video: poster and Play button first, sound and captions once it plays."""
+    return f"""<div class="cvideo" data-video>
+          <video class="cvideo__video" controls preload="none" playsinline poster="./images/{poster}.webp" width="576" height="1024" aria-label="{name} video, {secs} seconds, with voiceover">
+            <source src="./video/{src}.mp4" type="video/mp4">
+            <track kind="captions" src="./video/{src}.vtt" srclang="en" label="English">
+          </video>
+          <button class="cvideo__play" type="button" aria-label="Play the {name} video, with sound" hidden>{BIG_PLAY}<span>Play</span><span class="cvideo__len">0:{secs:02d}</span></button>
+        </div>"""
+
+
+# ---------- Peanut butter (Noosa Nut Co), coming June 2027 ----------
+# Not on sale yet, so it is not in js/products.js, the shop or merchant-feed.tsv. The words come
+# from the jar's label. The video stops before its last line ("Grab Noosa Nut Co Smooth today").
+# At launch: put back the full video (images/src/peanut-butter-original.mp4) and add the product.
+PEANUT_BUTTER = f"""<section class="section nut" id="peanut-butter" aria-labelledby="nut-title">
+    <div class="wrap nut__grid">
+      <div class="nut__text">
+        <img class="nut__logo" src="./images/noosa-nut-co.svg" alt="Noosa Nut Co" width="350" height="350" loading="lazy" data-pop>
+        {lines("Smooth peanut", "butter", id_="nut-title", cls="h2 h2--xl")}
+        <p class="nut__date" data-fade>Coming June 2027</p>
+        <p data-fade>A new 400g jar from Noosa Nut Co, made in Noosa, Queensland. 5g of protein per serve and no added sugar.</p>
+      </div>
+      <div class="frame nut__photo" data-veil><img src="./images/peanut-butter-jar.webp" alt="A 400g jar of Noosa Nut Co smooth peanut butter standing on the sand at the beach" width="778" height="1383" loading="lazy" decoding="async"></div>
+      {voice_video("peanut-butter", "peanut-butter-video", "Smooth peanut butter", 15)}
+    </div>
+    {VIDEO_JS}
+  </section>"""
+
+
 INDEX = f"""
 <main id="main">
   <section class="hero hero--home on-dark" aria-labelledby="hero-title">
@@ -600,6 +635,8 @@ INDEX = f"""
     </div>
   </section>
 
+  {PEANUT_BUTTER}
+
   <figure class="place">
     <div class="place__frame"><img class="place__img" src="./images/noosa-headland.webp" alt="Noosa Heads coastline with the headland, beach and clear water on a sunny day" width="1600" height="1082" loading="lazy" decoding="async"></div>
     <figcaption class="place__note" data-fade><strong>Noosa Heads, Queensland</strong>Home of Noosa Food &amp; Coffee Co, where our coffee is roasted and where our honey is sourced.</figcaption>
@@ -621,19 +658,9 @@ COFFEE_VIDEOS = {
     "single-origin-colombian": ("colombian", 15, "coffee/single-origin-colombian-500g"),
     "decaf-colombian-tumbaga": ("decaf", 20, "coffee/decaf-colombian-tumbaga-500g"),
 }
-BIG_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>'
-VIDEO_JS = f'<script src="./js/video.js?v={ver("js/video.js")}" defer></script>'
-
-
 def coffee_video(pid, name):
     stem, secs, _ = COFFEE_VIDEOS[pid]
-    return f"""<div class="cvideo" data-video>
-          <video class="cvideo__video" controls preload="none" playsinline poster="./images/coffee-video-{stem}.webp" width="576" height="1024" aria-label="{name} video, {secs} seconds, with voiceover">
-            <source src="./video/coffee-{stem}.mp4" type="video/mp4">
-            <track kind="captions" src="./video/coffee-{stem}.vtt" srclang="en" label="English">
-          </video>
-          <button class="cvideo__play" type="button" aria-label="Play the {name} video, with sound" hidden>{BIG_PLAY}<span>Play</span><span class="cvideo__len">0:{secs:02d}</span></button>
-        </div>"""
+    return voice_video(f"coffee-{stem}", f"coffee-video-{stem}", name, secs)
 
 
 def coffee_watch(prod):

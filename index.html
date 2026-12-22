@@ -55,7 +55,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..600&amp;family=Fraunces:opsz,wght,SOFT@9..144,300..500,0..100&amp;display=swap">
-<link rel="stylesheet" href="./css/style.css?v=d0976048">
+<link rel="stylesheet" href="./css/style.css?v=5041e055">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -180,6 +180,26 @@
     </div>
   </section>
 
+  <section class="section nut" id="peanut-butter" aria-labelledby="nut-title">
+    <div class="wrap nut__grid">
+      <div class="nut__text">
+        <img class="nut__logo" src="./images/noosa-nut-co.svg" alt="Noosa Nut Co" width="350" height="350" loading="lazy" data-pop>
+        <h2 class="h2 h2--xl" id="nut-title" data-lines><span class="ln"><span class="ln__in">Smooth peanut</span></span> <span class="ln"><span class="ln__in">butter</span></span></h2>
+        <p class="nut__date" data-fade>Coming June 2027</p>
+        <p data-fade>A new 400g jar from Noosa Nut Co, made in Noosa, Queensland. 5g of protein per serve and no added sugar.</p>
+      </div>
+      <div class="frame nut__photo" data-veil><img src="./images/peanut-butter-jar.webp" alt="A 400g jar of Noosa Nut Co smooth peanut butter standing on the sand at the beach" width="778" height="1383" loading="lazy" decoding="async"></div>
+      <div class="cvideo" data-video>
+          <video class="cvideo__video" controls preload="none" playsinline poster="./images/peanut-butter-video.webp" width="576" height="1024" aria-label="Smooth peanut butter video, 15 seconds, with voiceover">
+            <source src="./video/peanut-butter.mp4" type="video/mp4">
+            <track kind="captions" src="./video/peanut-butter.vtt" srclang="en" label="English">
+          </video>
+          <button class="cvideo__play" type="button" aria-label="Play the Smooth peanut butter video, with sound" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg><span>Play</span><span class="cvideo__len">0:15</span></button>
+        </div>
+    </div>
+    <script src="./js/video.js?v=38005685" defer></script>
+  </section>
+
   <figure class="place">
     <div class="place__frame"><img class="place__img" src="./images/noosa-headland.webp" alt="Noosa Heads coastline with the headland, beach and clear water on a sunny day" width="1600" height="1082" loading="lazy" decoding="async"></div>
     <figcaption class="place__note" data-fade><strong>Noosa Heads, Queensland</strong>Home of Noosa Food &amp; Coffee Co, where our coffee is roasted and where our honey is sourced.</figcaption>
@@ -229,6 +249,7 @@
         <ul>
           <li><a class="footer__label" href="./coffee"><img src="./images/noosa-coffee-co.svg" alt="" width="350" height="350" loading="lazy">Noosa Coffee Co</a></li>
           <li><a class="footer__label" href="./honey"><img src="./images/noosa-tropical-farm-honey.svg" alt="" width="350" height="350" loading="lazy">Noosa Tropical Farm</a></li>
+          <li><a class="footer__label" href="./#peanut-butter"><img src="./images/noosa-nut-co.svg" alt="" width="350" height="350" loading="lazy">Noosa Nut Co</a></li>
         </ul>
       </div>
     </div>

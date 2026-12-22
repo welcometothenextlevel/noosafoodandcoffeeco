@@ -1116,3 +1116,21 @@ a.card__media:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px
   .cvideos::-webkit-scrollbar { display: none; }
   .cvideos__item { flex: 0 0 74%; scroll-snap-align: start; }
 }
+
+/* ---------- Peanut butter, coming June 2027 (home page) ---------- */
+.nut__grid { display: grid; gap: 28px; }
+.nut__text { display: grid; gap: 22px; align-content: center; justify-items: start; max-width: 32rem; margin-bottom: 12px; }
+.nut__text p { font-size: 1.125rem; color: var(--muted); }
+.nut__text .nut__date { font-family: var(--serif); font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2.125rem); line-height: 1.2; color: var(--ink); }
+.nut__logo { width: clamp(84px, 9vw, 128px); height: auto; }
+.nut__photo { aspect-ratio: 4 / 5; }
+.nut__photo > img { object-position: 50% 62%; }
+@media (min-width: 600px) {
+  .nut__grid { grid-template-columns: 1fr 1fr; }
+  .nut__text { grid-column: 1 / -1; }
+  .nut__photo { aspect-ratio: 9 / 16; }
+}
+@media (min-width: 1000px) {
+  .nut__grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 2vw, 28px); }
+  .nut__text { grid-column: auto; margin: 0; padding-right: clamp(16px, 3vw, 56px); }
+}
