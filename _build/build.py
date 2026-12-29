@@ -88,6 +88,12 @@ COFFEE_PAGES = [
 BY_FILE = {c["file"]: c for c in COFFEE_PAGES}
 
 
+# Tahitian vanilla beans (Noosa Spice Co, Nicky 2026-12-29). While js/products.js marks the
+# product comingSoon, the site shows its prices without selling it: no cart, no schema offer.
+VANILLA = next(p for p in CAT["products"] if p["id"] == "tahitian-vanilla")
+VANILLA_SOON = VANILLA.get("comingSoon", "")
+
+
 def site_url(path):
     """./images/x.webp -> https://.../images/x.webp"""
     return SITE + path.removeprefix("./")
@@ -166,6 +172,8 @@ def schema(page):
         "areaServed": "AU",
         "brand": [{"@type": "Brand", "name": "Noosa Coffee Co"}, {"@type": "Brand", "name": "Noosa Tropical Farm"}],
     }
+    if not VANILLA_SOON:
+        org["brand"].append({"@type": "Brand", "name": VANILLA["brand"]})
     graph = [org, {"@type": "WebSite", "@id": SITE + "#site", "name": "Noosa Food & Coffee Co", "url": SITE, "publisher": {"@id": SITE + "#org"}}]
     if page != "index.html":
         trail = [("Home", SITE)]
@@ -179,11 +187,13 @@ def schema(page):
         graph.append(product_schema(c["product"], c["option"], url + "#product", url, gtin13=c["option"]["gtin"]))
     if page == "shop.html":
         for prod in CAT["products"]:
+            if prod.get("comingSoon"):
+                continue  # not on sale yet: no offer
             for o in prod["options"]:
                 if not o.get("sku"):
                     continue
-                # A coffee's offer points to its own page, honey is sold on the shop page
-                url = SITE + (o["page"] if o.get("page") else "shop#honey")
+                # A coffee's offer points to its own page, honey and vanilla are sold on the shop page
+                url = SITE + (o["page"] if o.get("page") else "shop#" + ("vanilla" if prod["category"] == "vanilla" else "honey"))
                 graph.append(product_schema(prod, o, SITE + "shop#" + o["sku"], url))
     return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False) + "</script>"
 
@@ -296,7 +306,7 @@ CART = f"""<div class="cart is-empty" id="cart">
       <ul class="cart__lines" data-cart-lines></ul>
       <div class="cart__empty">
         <p class="cart__empty-title">Your cart is empty</p>
-        <p class="cart__empty-links"><a class="link" href="./shop#coffee">Shop coffee {ARROW}</a><a class="link" href="./shop#honey">Shop honey {ARROW}</a></p>
+        <p class="cart__empty-links"><a class="link" href="./shop#coffee">Shop coffee {ARROW}</a><a class="link" href="./shop#honey">Shop honey {ARROW}</a>{"" if VANILLA_SOON else f'<a class="link" href="./shop#vanilla">Shop vanilla {ARROW}</a>'}</p>
       </div>
     </div>
     <div class="cart__foot">
@@ -420,6 +430,7 @@ def footer():
         <ul>
           <li><a class="footer__label" href="./coffee"><img src="./images/noosa-coffee-co.svg" alt="" width="350" height="350" loading="lazy">Noosa Coffee Co</a></li>
           <li><a class="footer__label" href="./honey"><img src="./images/noosa-tropical-farm-honey.svg" alt="" width="350" height="350" loading="lazy">Noosa Tropical Farm</a></li>
+          <li><a class="footer__label" href="./shop#vanilla"><img src="./images/noosa-spice-co.svg" alt="" width="350" height="350" loading="lazy">Noosa Spice Co</a></li>
           <li><a class="footer__label" href="./#peanut-butter"><img src="./images/noosa-nut-co.svg" alt="" width="350" height="350" loading="lazy">Noosa Nut Co</a></li>
         </ul>
       </div>
@@ -559,6 +570,32 @@ def voice_video(src, poster, name, secs):
         </div>"""
 
 
+# ---------- Tahitian vanilla beans (Noosa Spice Co), home page, above the peanut butter ----------
+# Words and prices are Nicky's (2026-12-29); the prices are read from js/products.js. The photos
+# are stills from Nicky's video until Nicky's own photos arrive: images/vanilla-beans.webp,
+# images/vanilla-video.webp and images/shop/vanilla-beans-temp.webp.
+# The video's voiceover ends with "Coming in January 2027" (from 12.2s). Once the beans are on
+# sale, stop the video at 11.8s or ask Nicky for a new ending.
+# Its script tag (VIDEO_JS) comes with the peanut butter section, just below.
+VANILLA_PRICES = "".join(
+    f'<div><dt>{o["label"]}</dt><dd>{aud(o["price"]).replace(".00", "")}</dd></div>' for o in VANILLA["options"])
+VANILLA_VIDEO = voice_video("vanilla", "vanilla-video", "Tahitian vanilla beans", 15)
+VANILLA_SECTION = f"""<section class="section nut nut--spice" id="vanilla" aria-labelledby="vanilla-title">
+    <div class="wrap nut__grid">
+      <div class="nut__text">
+        <img class="nut__logo" src="./images/noosa-spice-co.svg" alt="Noosa Spice Co" width="350" height="350" loading="lazy" data-pop>
+        {lines("Tahitian", "vanilla beans", id_="vanilla-title", cls="h2 h2--xl")}
+        {f'<p class="nut__date" data-fade>Coming {VANILLA_SOON}</p>' if VANILLA_SOON else ""}
+        <p data-fade>{VANILLA["description"]}</p>
+        <dl class="nut__prices" data-fade>{VANILLA_PRICES}</dl>
+        <p data-fade><a class="link" href="./shop#vanilla">{"See it in the shop" if VANILLA_SOON else "Shop vanilla"} {ARROW}</a></p>
+      </div>
+      <div class="frame nut__photo" data-veil><img src="./images/vanilla-beans.webp" alt="A bundle of dark Tahitian vanilla beans tied with twine, standing on a wooden table" width="864" height="1536" loading="lazy" decoding="async"></div>
+      {VANILLA_VIDEO}
+    </div>
+  </section>"""
+
+
 # ---------- Peanut butter (Noosa Nut Co), coming June 2027 ----------
 # Not on sale yet, so it is not in js/products.js, the shop or merchant-feed.tsv. The words come
 # from the jar's label. The video stops before its last line ("Grab Noosa Nut Co Smooth today").
@@ -634,6 +671,8 @@ INDEX = f"""
       </div>
     </div>
   </section>
+
+  {VANILLA_SECTION}
 
   {PEANUT_BUTTER}
 
@@ -818,6 +857,7 @@ CONTACT = f"""
                 <option>Roasted coffee</option>
                 <option>Raw honey</option>
                 <option>Honeycomb</option>
+                <option>{VANILLA["enquiry"]}</option>
                 <option>Bulk / café order</option>
                 <option>Other</option>
               </select>
@@ -852,6 +892,31 @@ CONTACT = f"""
   </section>
 </main>
 """
+
+# Vanilla row: the card (js/main.js), the video and, until it is on sale, an enquiry card
+VANILLA_PRICE_LINE = ", ".join(f'{o["label"]} {aud(o["price"]).replace(".00", "")}' for o in VANILLA["options"])
+SHOP_VANILLA_SOON = f"""
+        <aside class="bulk-card" aria-labelledby="vanilla-soon-title" data-fade>
+          <img class="bulk-card__badge" src="./images/noosa-spice-co.svg" alt="" width="350" height="350" loading="lazy">
+          <h3 class="bulk-card__title" id="vanilla-soon-title">Coming {VANILLA_SOON}</h3>
+          <p>Our Tahitian vanilla beans aren&rsquo;t sold online yet. Send us an enquiry and we&rsquo;ll get back to you.</p>
+          <p><a class="link" href="./contact?product=tahitian-vanilla">Send an enquiry {ARROW}</a></p>
+        </aside>"""
+SHOP_VANILLA = f"""<section class="section shop-section shop-section--vanilla" id="vanilla" aria-labelledby="vanilla-title">
+    <div class="wrap">
+      <div class="section-head">
+        {lines("Vanilla", id_="vanilla-title", cls="h2 h2--xl")}
+        <p class="lede" data-fade>A grade Tahitian vanilla beans from Noosa Spice Co.</p>
+      </div>
+      <div class="shop-honey shop-vanilla">
+        <div class="cards" data-products="tahitian-vanilla">
+          <noscript><p>{f"{VANILLA['name']}: {VANILLA_PRICE_LINE}. Coming {VANILLA_SOON}." if VANILLA_SOON else 'Online ordering needs JavaScript. You can also <a href="./contact">send us an enquiry</a>.'}</p></noscript>
+        </div>
+        {VANILLA_VIDEO}{SHOP_VANILLA_SOON if VANILLA_SOON else ""}
+      </div>
+    </div>
+    {VIDEO_JS}
+  </section>"""
 
 SHOP = f"""
 <main id="main">
@@ -904,6 +969,8 @@ SHOP = f"""
       </div>
     </div>
   </section>
+
+  {SHOP_VANILLA}
 
   <section class="section delivery" id="delivery" aria-labelledby="delivery-title">
     <div class="wrap delivery__grid">

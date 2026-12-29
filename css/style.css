@@ -1134,3 +1134,25 @@ a.card__media:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px
   .nut__grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 2vw, 28px); }
   .nut__text { grid-column: auto; margin: 0; padding-right: clamp(16px, 3vw, 56px); }
 }
+
+/* ---------- Tahitian vanilla beans, Noosa Spice Co (home page, above the peanut butter) ---------- */
+.nut__text .link { color: var(--ink); }
+.nut__prices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; width: 100%; max-width: 26rem; border-top: 1px solid var(--line); }
+.nut__prices > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.nut__prices dt { color: var(--muted); }
+.nut__prices dd { font-family: var(--serif); font-size: 1.3rem; line-height: 1; color: var(--ink); }
+.nut--spice .nut__photo > img { object-position: 50% 50%; }
+.nut--spice + .nut { padding-top: 0; }
+@media (min-width: 1000px) {
+  /* Mirrored, so the two sections do not read as one: photo and video first, words on the right */
+  .nut--spice .nut__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.35fr); }
+  .nut--spice .nut__text { order: 1; padding: 0 0 0 clamp(16px, 3vw, 56px); }
+}
+
+/* Shop: vanilla row (card, video, enquiry card) and the card of a product that is coming soon */
+.shop-vanilla > .cvideo { align-self: start; }
+.card__prices { margin-top: auto; border-top: 1px solid var(--line); }
+.card__prices > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.card__prices dt { font-size: .9375rem; color: var(--ink); }
+.card__prices dd { font-family: var(--serif); font-size: 1.3rem; font-weight: 380; letter-spacing: -.015em; line-height: 1; color: var(--ink); }
+.card__soon { padding-top: 6px; font-size: .9375rem; font-weight: 500; color: var(--ink); }

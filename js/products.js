@@ -12,6 +12,10 @@
   - "page" is the size's own product page and "gtin" its 13 digit barcode
     number (a string, so the leading zero is kept). Both are used by
     _build/build.py for the coffee pages, the schema and merchant-feed.tsv.
+  - "comingSoon" (e.g. "January 2027") shows a product with its prices but
+    keeps it out of the cart: no Add to cart, and its skus are not sold.
+    To put it on sale, add its skus and prices to the checkout Worker first,
+    then delete the comingSoon line and rebuild.
 */
 window.NFC_SHOP = {
   currency: "AUD",
@@ -100,6 +104,23 @@ window.NFC_PRODUCTS = [
       // TODO: replace with Nicky's honeycomb photo when it arrives
       { label: "250g tub", sku: "honeycomb-250", price: 1250, image: "./images/shop/honeycomb-250g-temp.webp", alt: "A piece of golden honeycomb beside a wooden honey dipper" }
     ]
+  },
+  {
+    id: "tahitian-vanilla",
+    name: "Tahitian A Grade Vanilla Beans",
+    brand: "Noosa Spice Co",
+    category: "vanilla",
+    enquiry: "Vanilla beans",
+    comingSoon: "January 2027", // delete this line once the beans can be ordered (see the note at the top)
+    description: "Tahitian vanilla beans (Vanilla tahitensis) are plump, dark, aromatic pods prized for a delicate, floral and fruity flavour, often with hints of cherry, caramel and anise.",
+    optionLabel: "Size",
+    options: [
+      // TODO: replace with Nicky's vanilla photos when they arrive (this one is a still from the video)
+      { label: "20 beans", sku: "vanilla-20", price: 5500, image: "./images/shop/vanilla-beans-temp.webp", alt: "A bundle of dark Tahitian vanilla beans tied with twine" },
+      { label: "250g", sku: "vanilla-250", price: 9500, image: "./images/shop/vanilla-beans-temp.webp", alt: "A bundle of dark Tahitian vanilla beans tied with twine" },
+      { label: "500g", sku: "vanilla-500", price: 16500, image: "./images/shop/vanilla-beans-temp.webp", alt: "A bundle of dark Tahitian vanilla beans tied with twine" },
+      { label: "1kg", sku: "vanilla-1000", price: 29500, image: "./images/shop/vanilla-beans-temp.webp", alt: "A bundle of dark Tahitian vanilla beans tied with twine" }
+    ]
   }
 ];
 
@@ -116,10 +137,12 @@ window.NFC_ENQUIRY_EXTRA = {
   Other: { optionLabel: "Size", options: [] }
 };
 
-/* Flat lookup by sku, built once: { "sunrise-250": { sku, name, size, price, image, ... } } */
+/* Flat lookup by sku, built once: { "sunrise-250": { sku, name, size, price, image, ... } }
+   Products marked comingSoon are left out, so they cannot be added to a cart. */
 window.NFC_SKUS = (function () {
   var out = {};
   window.NFC_PRODUCTS.forEach(function (p) {
+    if (p.comingSoon) return;
     p.options.forEach(function (o) {
       if (!o.sku) return;
       out[o.sku] = { sku: o.sku, product: p.id, name: p.name, brand: p.brand, size: o.label, price: o.price, image: o.image, alt: o.alt, category: p.category, page: o.page };

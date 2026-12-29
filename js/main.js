@@ -108,8 +108,32 @@
     "</div>";
   }
 
+  /* Card of a product that is not on sale yet (comingSoon in products.js):
+     photo, notes and the price of each size, no Add to cart */
+  function renderSoonCard(p) {
+    var opts = p.options.filter(function (o) { return o.price; });
+    var first = opts[0];
+    if (!first) return "";
+    return (
+      '<article class="card card--shop card--soon" id="' + esc(p.id) + '" data-product="' + esc(p.id) + '">' +
+        '<div class="card__media frame" data-veil><img src="' + esc(rel(first.image)) + '" alt="' + esc(first.alt) +
+          '" width="1400" height="1400" loading="lazy" decoding="async"></div>' +
+        '<div class="card__body" data-stagger>' +
+          '<p class="card__brand">' + esc(p.brand) + "</p>" +
+          '<h3 class="card__title">' + esc(p.name) + "</h3>" +
+          '<p class="card__desc">' + esc(p.description) + "</p>" +
+          '<dl class="card__prices">' +
+            opts.map(function (o) { return "<div><dt>" + esc(o.label) + "</dt><dd>" + money(o.price) + "</dd></div>"; }).join("") +
+          "</dl>" +
+          '<p class="card__soon">Coming ' + esc(p.comingSoon) + "</p>" +
+        "</div>" +
+      "</article>"
+    );
+  }
+
   /* Shop card: photo, notes, size, price, quantity, Add to cart */
   function renderCard(p) {
+    if (p.comingSoon) return renderSoonCard(p);
     var opts = sellable(p);
     if (!opts.length) return "";
     var first = opts[0];
@@ -198,7 +222,7 @@
      items total (price × quantity), postage goes in "shipping", as GA4 recommends. */
   var PENDING_KEY = "ndl_pending_order";   // the cart as it was sent to Stripe
   var SENT_KEY = "ndl_purchases_sent";     // transaction ids already reported
-  var CATEGORY = { "roasted-coffee": "Coffee", honey: "Honey" };
+  var CATEGORY = { "roasted-coffee": "Coffee", honey: "Honey", vanilla: "Vanilla" };
   function amount(cents) { return Math.round(cents) / 100; } // a number for GA4, not the "$30.00" text
   function gaItem(sku, qty) {
     var s = SKUS[sku];
@@ -585,7 +609,7 @@
       productSel.value = p.enquiry;
       if (!message.value && p.category === "pantry") {
         message.value = "I'm interested in " + p.name.toLowerCase() + ".";
-      } else if (!message.value && p.category === "roasted-coffee") {
+      } else if (!message.value && (p.category === "roasted-coffee" || p.category === "vanilla")) {
         message.value = "I'm interested in " + p.name + (chosen ? " (" + chosen + ")" : "") + ".";
       }
     } else if (pid === "bulk") {
