@@ -111,7 +111,6 @@ window.NFC_PRODUCTS = [
     brand: "Noosa Spice Co",
     category: "vanilla",
     enquiry: "Vanilla beans",
-    comingSoon: "January 2027", // delete this line once the beans can be ordered (see the note at the top)
     description: "Tahitian vanilla beans (Vanilla tahitensis) are plump, dark, aromatic pods prized for a delicate, floral and fruity flavour, often with hints of cherry, caramel and anise.",
     optionLabel: "Size",
     options: [

@@ -574,12 +574,12 @@ def voice_video(src, poster, name, secs):
 # Words and prices are Nicky's (2026-12-29); the prices are read from js/products.js. The photos
 # are stills from Nicky's video until Nicky's own photos arrive: images/vanilla-beans.webp,
 # images/vanilla-video.webp and images/shop/vanilla-beans-temp.webp.
-# The video's voiceover ends with "Coming in January 2027" (from 12.2s). Once the beans are on
-# sale, stop the video at 11.8s or ask Nicky for a new ending.
+# Nicky's video ends with a bundle of beans and the line "Coming in January 2027" (from 11.9s).
+# The beans are on sale, so video/vanilla.mp4 stops just before that, on the close-up.
 # Its script tag (VIDEO_JS) comes with the peanut butter section, just below.
 VANILLA_PRICES = "".join(
     f'<div><dt>{o["label"]}</dt><dd>{aud(o["price"]).replace(".00", "")}</dd></div>' for o in VANILLA["options"])
-VANILLA_VIDEO = voice_video("vanilla", "vanilla-video", "Tahitian vanilla beans", 15)
+VANILLA_VIDEO = voice_video("vanilla", "vanilla-video", "Tahitian vanilla beans", 12)
 VANILLA_SECTION = f"""<section class="section nut nut--spice" id="vanilla" aria-labelledby="vanilla-title">
     <div class="wrap nut__grid">
       <div class="nut__text">
@@ -918,6 +918,9 @@ SHOP_VANILLA = f"""<section class="section shop-section shop-section--vanilla" i
     {VIDEO_JS}
   </section>"""
 
+# Third button in the shop's hero, once the vanilla is on sale
+SHOP_VANILLA_BTN = "" if VANILLA_SOON else f'\n          <a class="btn btn--line" href="#vanilla"><span>Shop vanilla</span> {ARROW}</a>'
+
 SHOP = f"""
 <main id="main">
   <section class="page-hero page-hero--shop" aria-labelledby="page-title">
@@ -928,7 +931,7 @@ SHOP = f"""
         <p class="ship-note" data-intro data-fade>{POSTAGE_LINE}</p>
         <div class="actions" data-intro data-fade>
           <a class="btn" href="#coffee"><span>Shop coffee</span> {ARROW}</a>
-          <a class="btn btn--line" href="#honey"><span>Shop honey</span> {ARROW}</a>
+          <a class="btn btn--line" href="#honey"><span>Shop honey</span> {ARROW}</a>{SHOP_VANILLA_BTN}
         </div>
       </div>
       <figure class="page-hero__media" data-intro data-parallax="-.06">
