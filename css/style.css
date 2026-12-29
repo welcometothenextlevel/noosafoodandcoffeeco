@@ -1137,10 +1137,6 @@ a.card__media:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px
 
 /* ---------- Tahitian vanilla beans, Noosa Spice Co (home page, above the peanut butter) ---------- */
 .nut__text .link { color: var(--ink); }
-.nut__prices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; width: 100%; max-width: 26rem; border-top: 1px solid var(--line); }
-.nut__prices > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
-.nut__prices dt { color: var(--muted); }
-.nut__prices dd { font-family: var(--serif); font-size: 1.3rem; line-height: 1; color: var(--ink); }
 .nut--spice .nut__photo > img { object-position: 50% 50%; }
 .nut--spice + .nut { padding-top: 0; }
 @media (min-width: 1000px) {

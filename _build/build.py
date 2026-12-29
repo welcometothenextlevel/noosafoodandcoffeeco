@@ -571,14 +571,12 @@ def voice_video(src, poster, name, secs):
 
 
 # ---------- Tahitian vanilla beans (Noosa Spice Co), home page, above the peanut butter ----------
-# Words and prices are Nicky's (2026-12-29); the prices are read from js/products.js. The photos
+# Words are Nicky's (2026-12-29). No prices here, at Nicky's request: they are in the shop. The photos
 # are stills from Nicky's video until Nicky's own photos arrive: images/vanilla-beans.webp,
 # images/vanilla-video.webp and images/shop/vanilla-beans-temp.webp.
 # Nicky's video ends with a bundle of beans and the line "Coming in January 2027" (from 11.9s).
 # The beans are on sale, so video/vanilla.mp4 stops just before that, on the close-up.
 # Its script tag (VIDEO_JS) comes with the peanut butter section, just below.
-VANILLA_PRICES = "".join(
-    f'<div><dt>{o["label"]}</dt><dd>{aud(o["price"]).replace(".00", "")}</dd></div>' for o in VANILLA["options"])
 VANILLA_VIDEO = voice_video("vanilla", "vanilla-video", "Tahitian vanilla beans", 12)
 VANILLA_SECTION = f"""<section class="section nut nut--spice" id="vanilla" aria-labelledby="vanilla-title">
     <div class="wrap nut__grid">
@@ -587,7 +585,6 @@ VANILLA_SECTION = f"""<section class="section nut nut--spice" id="vanilla" aria-
         {lines("Tahitian", "vanilla beans", id_="vanilla-title", cls="h2 h2--xl")}
         {f'<p class="nut__date" data-fade>Coming {VANILLA_SOON}</p>' if VANILLA_SOON else ""}
         <p data-fade>{VANILLA["description"]}</p>
-        <dl class="nut__prices" data-fade>{VANILLA_PRICES}</dl>
         <p data-fade><a class="link" href="./shop#vanilla">{"See it in the shop" if VANILLA_SOON else "Shop vanilla"} {ARROW}</a></p>
       </div>
       <div class="frame nut__photo" data-veil><img src="./images/vanilla-beans.webp" alt="A bundle of dark Tahitian vanilla beans tied with twine, standing on a wooden table" width="864" height="1536" loading="lazy" decoding="async"></div>
@@ -628,6 +625,7 @@ INDEX = f"""
       <div class="actions hero__actions" data-intro data-fade>
         <a class="btn btn--light btn--lg" href="./coffee"><span>Our Coffee</span> {ARROW}</a>
         <a class="btn btn--light-line btn--lg" href="./honey"><span>Our Honey</span> {ARROW}</a>
+        <a class="btn btn--light-line btn--lg" href="./shop#vanilla"><span>Our Vanilla</span> {ARROW}</a>
       </div>
     </div>
     <a class="scroll-cue" href="#coffee-title" data-intro data-fade><span>Scroll</span><i aria-hidden="true"></i></a>
