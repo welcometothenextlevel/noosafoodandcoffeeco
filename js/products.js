@@ -114,11 +114,10 @@ window.NFC_PRODUCTS = [
     description: "Tahitian vanilla beans (Vanilla tahitensis) are plump, dark, aromatic pods prized for a delicate, floral and fruity flavour, often with hints of cherry, caramel and anise.",
     optionLabel: "Size",
     options: [
-      // TODO: replace with Nicky's vanilla photos when they arrive (this one is a still from the video)
-      { label: "20 beans", sku: "vanilla-20", price: 5500, image: "./images/shop/vanilla-beans-temp.webp", alt: "A bundle of dark Tahitian vanilla beans tied with twine" },
-      { label: "250g", sku: "vanilla-250", price: 9500, image: "./images/shop/vanilla-beans-temp.webp", alt: "A bundle of dark Tahitian vanilla beans tied with twine" },
-      { label: "500g", sku: "vanilla-500", price: 16500, image: "./images/shop/vanilla-beans-temp.webp", alt: "A bundle of dark Tahitian vanilla beans tied with twine" },
-      { label: "1kg", sku: "vanilla-1000", price: 29500, image: "./images/shop/vanilla-beans-temp.webp", alt: "A bundle of dark Tahitian vanilla beans tied with twine" }
+      { label: "20 beans", sku: "vanilla-20", price: 5500, image: "./images/shop/vanilla-20-beans.webp", alt: "Noosa Spice Co Tahitian vanilla, 20 beans in a black pouch with a window" },
+      { label: "250g", sku: "vanilla-250", price: 9500, image: "./images/shop/vanilla-250g-500g.webp", alt: "Noosa Spice Co Tahitian vanilla beans in a black pouch with a window" },
+      { label: "500g", sku: "vanilla-500", price: 16500, image: "./images/shop/vanilla-250g-500g.webp", alt: "Noosa Spice Co Tahitian vanilla beans in a black pouch with a window" },
+      { label: "1kg", sku: "vanilla-1000", price: 29500, image: "./images/shop/vanilla-1kg.webp", alt: "Noosa Spice Co Tahitian vanilla beans, 1kg in a clear bag" }
     ]
   }
 ];

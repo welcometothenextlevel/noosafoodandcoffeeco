@@ -1147,6 +1147,8 @@ a.card__media:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px
 
 /* Shop: vanilla row (card, video, enquiry card) and the card of a product that is coming soon */
 .shop-vanilla > .cvideo { align-self: start; }
+/* Nicky's pack photos are upright: a taller frame shows the whole pouch */
+.card[data-product="tahitian-vanilla"] .card__media { aspect-ratio: 3 / 4; }
 .card__prices { margin-top: auto; border-top: 1px solid var(--line); }
 .card__prices > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .card__prices dt { font-size: .9375rem; color: var(--ink); }

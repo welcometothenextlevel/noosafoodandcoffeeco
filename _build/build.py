@@ -571,13 +571,11 @@ def voice_video(src, poster, name, secs):
 
 
 # ---------- Tahitian vanilla beans (Noosa Spice Co), home page, above the peanut butter ----------
-# Words are Nicky's (2026-12-29). No prices here, at Nicky's request: they are in the shop. The photos
-# are stills from Nicky's video until Nicky's own photos arrive: images/vanilla-beans.webp,
-# images/vanilla-video.webp and images/shop/vanilla-beans-temp.webp.
-# Nicky's video ends with a bundle of beans and the line "Coming in January 2027" (from 11.9s).
-# The beans are on sale, so video/vanilla.mp4 stops just before that, on the close-up.
+# Words are Nicky's (2026-12-29). No prices here, at Nicky's request: they are in the shop.
+# Photos and video are Nicky's (2026-12-30): one pack photo per size in images/shop/, the
+# 250g/500g pack here, and a 20 second video with voiceover (captions written from it).
 # Its script tag (VIDEO_JS) comes with the peanut butter section, just below.
-VANILLA_VIDEO = voice_video("vanilla", "vanilla-video", "Tahitian vanilla beans", 12)
+VANILLA_VIDEO = voice_video("vanilla", "vanilla-video", "Tahitian vanilla beans", 20)
 VANILLA_SECTION = f"""<section class="section nut nut--spice" id="vanilla" aria-labelledby="vanilla-title">
     <div class="wrap nut__grid">
       <div class="nut__text">
@@ -587,7 +585,7 @@ VANILLA_SECTION = f"""<section class="section nut nut--spice" id="vanilla" aria-
         <p data-fade>{VANILLA["description"]}</p>
         <p data-fade><a class="link" href="./shop#vanilla">{"See it in the shop" if VANILLA_SOON else "Shop vanilla"} {ARROW}</a></p>
       </div>
-      <div class="frame nut__photo" data-veil><img src="./images/vanilla-beans.webp" alt="A bundle of dark Tahitian vanilla beans tied with twine, standing on a wooden table" width="864" height="1536" loading="lazy" decoding="async"></div>
+      <div class="frame nut__photo" data-veil><img src="./images/vanilla-beans.webp" alt="A black Noosa Spice Co pouch of Tahitian vanilla beans among vanilla flowers" width="756" height="1344" loading="lazy" decoding="async"></div>
       {VANILLA_VIDEO}
     </div>
   </section>"""
