@@ -101,8 +101,8 @@ window.NFC_PRODUCTS = [
     description: "Honeycomb, packed in 250g tubs.",
     optionLabel: "Size",
     options: [
-      // TODO: replace with Nicky's honeycomb photo when it arrives
-      { label: "250g tub", sku: "honeycomb-250", price: 1250, image: "./images/shop/honeycomb-250g-temp.webp", alt: "A piece of golden honeycomb beside a wooden honey dipper" }
+      // The checkout Worker still uses honeycomb-250g-temp.webp for the Stripe page: same photo, keep both
+      { label: "250g tub", sku: "honeycomb-250", price: 1250, image: "./images/shop/honeycomb-250g.webp", alt: "Noosa Tropical Farm 100% raw honeycomb in a clear 250g tub on a wooden table" }
     ]
   },
   {
